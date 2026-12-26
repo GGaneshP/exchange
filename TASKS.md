@@ -15,12 +15,12 @@
 
 - [x] Verify full Compose health, SQL and web and backend CI jobs.
 - [x] Verify Android debug APK on GitHub Actions at dd03c55.
+- [x] Build unsigned iOS debug application on GitHub macOS runner at 232ae87.
 
 ## Verification still open
 
 - [ ] Bind the restricted pooler credential via Codex Cloud secrets and check the gateway
   against the hosted development database over verified TLS. See DATABASE.md.
-- [ ] Validate iOS on macOS with Xcode when available.
 
 Phase 2 requires verified Phase 1 and explicit authorization. Keep Binance and
 Upstox synthetic. No provider credentials or payment services are required.

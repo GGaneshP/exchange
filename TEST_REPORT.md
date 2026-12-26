@@ -6,16 +6,16 @@ for the latest commit checks. Results below supersede the original report.
 | Check | Outcome | Evidence |
 |---|---|---|
 | Go 1.26.12 | PASS | Race tests, vet, build, readiness with local restricted PostgreSQL role and Redis. POST orders, deposits and withdrawals returned 405. |
-| Supabase MCP | PASS | Inspected empty development schema and history. Applied 20261226065529 and 20261226065754. Verified 16 RLS tables, no client writes, 9 synthetic instruments, 12 disabled flags, zero administrators and restricted health role. |
+| Supabase MCP | PASS | Inspected empty development schema and history. Applied 20261226065529 and 20261226065754. Verified 16 RLS tables, no client writes, 9 synthetic instruments, 12 disabled flags, zero administrators and restricted health role. A read-only transaction as anon confirmed nine synthetic rows, no user reads and no catalog updates. |
 | Hosted gateway connection | BLOCKED | No backend pooler secret bound. Validation unit tests passed. Live session pooler, password and TLS handshake still need a runtime check. |
 | PostgreSQL 16.16 and Redis 8.2.13 | PASS | Fresh Docker initialization, rolled-back SQL tests and gateway readiness. |
 | Node 24.22.3 and pnpm 11.25.0 | PASS | Frozen install, all Next production builds, typechecks and browser suite on native and containerized apps. |
 | Docker 29.9.2 and Compose 2.40.3 | PASS | All six services passed together in CI. Rootless Cloud required temporary build proxy and CA settings. Local HTTP probes now bypass the proxy for loopback only. Disk limits required sequential web container recreation. |
 | Flutter 3.50.4 and Dart 3.14.4 | PASS | SDK checksum verified, native runners and lockfile generated. Analyzer clean and widget test verified inactive trading and money movement controls. |
 | Android debug APK | PASS | GitHub Actions mobile job passed twice, including dd03c55. Local Android SDK unavailable. |
-| iOS unsigned build | BLOCKED | Linux lacks Xcode. [macOS job](https://github.com/GGaneshP/exchange/actions/runs/51913241858/job/160503142578) queued at checkpoint. |
+| iOS unsigned build | PASS | [macOS job](https://github.com/GGaneshP/exchange/actions/runs/51913900599/job/160505238190) built the debug app without signing. No device or distribution test. |
 | Python 3.12.14 and workflow | PASS | Four unit tests, sandbox preflight, tracked secret scan and actionlint 1.7.7. |
-| GitHub Actions | Partial | [Run 51913241858](https://github.com/GGaneshP/exchange/actions/runs/51913241858) passed backend-db, web, compose and mobile at dd03c55. The unsigned iOS job remains outstanding. |
+| GitHub Actions | PASS | [Run 51913241858](https://github.com/GGaneshP/exchange/actions/runs/51913241858) passed backend-db, web, compose and mobile at dd03c55. [Run 51913900599](https://github.com/GGaneshP/exchange/actions/runs/51913900599) verified iOS, web, Compose and backend on 232ae87. The initial Android attempt encountered HTTP 429 from Maven Central. The Android retry passed, completing all five checks. |
 
 No public deployment or Phase 2 work. Git 2.56.1. Rust is reserved for Phase 5.
 The Supabase integration used MCP. No standalone CLI is required for these checks.
