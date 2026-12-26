@@ -1,0 +1,8 @@
+packages:
+  - 'apps/website'
+  - 'apps/trading-web'
+  - 'apps/admin'
+  - 'packages/*'
+minimumReleaseAgeExclude:
+  - '@radix-ui/react-slot@1.5.5'
+  - '@radix-ui/utils@0.0.7'

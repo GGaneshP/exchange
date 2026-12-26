@@ -24,3 +24,20 @@ build/
 coverage/
 .pytest_cache/
 .DS_Store
+
+# Local development secrets/build output
+.envrc
+*.local
+*.log
+**/.dart_tool/
+**/.flutter-plugins*
+**/android/local.properties
+**/ios/Flutter/Generated.xcconfig
+**/.turbo/
+**/.next/
+**/target/
+**/bin/
+**/go-workspace/
+*.tsbuildinfo
+coverage/
+.DS_Store

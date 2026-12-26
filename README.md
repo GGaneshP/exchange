@@ -1,24 +1,65 @@
 # Qbit Exchange
 
-Development workspace for Qbit Exchange. This repository is intentionally
-sandbox-only; it does not implement or permit real-money transactions.
+**Next-Generation Multi-Asset Futures Trading Platform**
 
-## Status
+Phase 1 development foundation — original web applications, a read-only Go API,
+local PostgreSQL/Redis integration, versioned Supabase schema and mobile source.
+**Not a deployed exchange or financial service.** Authentication, trading
+execution, wallets and monetary operations are disabled; all prices are synthetic.
 
-Phase 1 has started with repository and safety preflight work. The project
-Master Prompt and acceptance criteria must be supplied before choosing the
-application architecture or claiming Phase 1 completion.
+## Quick start
 
-## Local preflight
-
-The baseline uses Python 3.10+ standard library tooling only (not a decision
-about the application stack).
+Requirements: Node 24, pnpm, Go 1.26, Docker with Compose (for local database/cache)
+and, for mobile, Flutter with the relevant platform SDK. See [deployment setup](DEPLOYMENT.md)
+for Linux and Windows and [test results](TEST_REPORT.md) for constraints.
 
 ```sh
-python3 scripts/check_sandbox.py
-python3 -m unittest discover -s tests -v
+cp .env.example .env
+# Set two unique, URL-safe local-only passwords in your ignored .env:
+# POSTGRES_PASSWORD and QBIT_DB_HEALTH_PASSWORD
+docker compose config --quiet
+docker compose up --build
 ```
 
-Do not commit credentials or copy production credentials into this workspace.
-See [development workflow](docs/development.md) and
-[database migration policy](supabase/migrations/README.md).
+Local applications (when started):
+
+| Application | URL |
+|---|---|
+| Public website | http://localhost:3000 |
+| Customer trading workspace | http://localhost:3001 |
+| Admin (access locked) | http://localhost:3002 |
+| Go API health | http://localhost:8080/health |
+| Go API readiness | http://localhost:8080/ready |
+
+No public deployment is authorized. Docker ports bind to loopback.
+
+## Development without Docker
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm typecheck
+pnpm --filter @qbit/website dev
+# other terminals:
+pnpm --filter @qbit/trading-web dev
+pnpm --filter @qbit/admin dev
+```
+
+Run the backend from `services/api-gateway` with `go run ./cmd/server`.
+Set `DATABASE_URL` and `REDIS_URL` locally for readiness; never commit them.
+Run `go test ./...` and `go vet ./...` from the same directory.
+The web applications contain a synthetic preview fallback and do not require
+working customer authentication or cloud resources.
+
+## Persistent checkpoint
+
+- [Master Prompt (full specification)](docs/MASTER_PROMPT.md)
+- [Phase 1 instructions](docs/PHASE_01.md)
+- [Project status](PROJECT_STATUS.md) and [tasks](TASKS.md)
+- [Architecture](ARCHITECTURE.md), [database](DATABASE.md), [API](API_DOCUMENTATION.md)
+- [Security](SECURITY.md), [test report](TEST_REPORT.md), [changelog](CHANGELOG.md)
+- [Agent instructions](AGENTS.md)
+
+The existing repository is `GGaneshP/exchange`. Phase 2 must not start
+automatically. Cloud Supabase access and unverified environment checks remain
+explicit checkpoint blockers.

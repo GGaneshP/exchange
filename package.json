@@ -1,0 +1,17 @@
+{
+  "name": "qbit-exchange",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter \"@qbit/website\" --filter \"@qbit/trading-web\" --filter \"@qbit/admin\" build",
+    "typecheck": "pnpm -r --filter \"@qbit/website\" --filter \"@qbit/trading-web\" --filter \"@qbit/admin\" typecheck",
+    "test": "python3 -m unittest discover -s tests -v",
+    "test:web": "node tests/browser_smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

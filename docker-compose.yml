@@ -1,0 +1,105 @@
+name: qbit-exchange
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: qbit
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a unique local development password in .env}
+      QBIT_DB_HEALTH_PASSWORD: ${QBIT_DB_HEALTH_PASSWORD:?Set a separate URL-safe health-role password in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/docker/local-auth-bootstrap.sql:/docker-entrypoint-initdb.d/01-auth.sql:ro
+      - ./supabase/migrations/20261226000100_phase01_foundation.sql:/docker-entrypoint-initdb.d/02-foundation.sql:ro
+      - ./infrastructure/docker/local-health-role.sh:/docker-entrypoint-initdb.d/03-health-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d qbit"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  redis:
+    image: redis:8.2-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api.Dockerfile
+    environment:
+      APP_ENV: development
+      QBIT_MODE: sandbox
+      MARKET_DATA_MODE: synthetic
+      DATABASE_URL: postgresql://qbit_health:${QBIT_DB_HEALTH_PASSWORD:?Set health-role password}@postgres:5432/qbit?sslmode=disable
+      REDIS_URL: redis://redis:6379
+      LIVE_TRADING_ENABLED: "false"
+      REAL_DEPOSITS_ENABLED: "false"
+      REAL_WITHDRAWALS_ENABLED: "false"
+      EXTERNAL_ORDER_ROUTING_ENABLED: "false"
+      HTTP_ADDR: ":8080"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/ready"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+  website:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+      args:
+        APP: website
+        PORT: "3000"
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  trading-web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+      args:
+        APP: trading-web
+        PORT: "3001"
+    ports:
+      - "127.0.0.1:3001:3001"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3001/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  admin:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+      args:
+        APP: admin
+        PORT: "3002"
+    ports:
+      - "127.0.0.1:3002:3002"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3002/login"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,13 @@
+.git
+**/node_modules
+**/.next
+**/__pycache__
+**/.dart_tool
+**/build
+**/target
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+**/secrets
