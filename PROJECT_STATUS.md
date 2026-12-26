@@ -20,10 +20,10 @@ advance to Phase 2 automatically.
 | Website | PASS | Production Next build, browser interaction and HTTP route checks |
 | Trading website | PASS | Production Next build and HTTP route checks, synthetic layout only |
 | Admin | PASS | Production Next build, protected routes redirect; no default auth |
-| Mobile | Partial | Flutter analysis and widget tests passed. Native builds tracked on PR 1 |
+| Mobile | Partial | Flutter analysis, widget test and Android debug APK passed. iOS queued on PR 1 |
 | Docker Compose syntax | PASS | Compose CLI config validation |
 | Docker runtime | PASS | All services and SQL assertions passed in GitHub Actions run 51912910324 |
-| CI | Partial | Backend, web and Compose passed. See PR 1 for current native build results |
+| CI | Partial | Android, backend, web and Compose passed on dd03c55. See PR 1 for macOS status |
 | Real-money operations | PASS (disabled) | startup flags, no writes, DB constraints, disabled UI |
 | Phase 2 readiness | BLOCKED | Phase 1 must close its remaining checks; user authorization required |
 

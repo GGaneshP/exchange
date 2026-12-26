@@ -13,12 +13,13 @@
 - [x] Run sandbox, tracked-secret and workflow validation.
 - [x] Recommend private visibility. No repository settings changed.
 
+- [x] Verify full Compose health, SQL and web and backend CI jobs.
+- [x] Verify Android debug APK on GitHub Actions at dd03c55.
+
 ## Verification still open
 
 - [ ] Bind the restricted pooler credential via Codex Cloud secrets and check the gateway
   against the hosted development database over verified TLS. See DATABASE.md.
-- [x] Verify full Compose health, SQL and web and backend CI jobs.
-- [ ] Verify Android APK and final CI status on PR 1.
 - [ ] Validate iOS on macOS with Xcode when available.
 
 Phase 2 requires verified Phase 1 and explicit authorization. Keep Binance and

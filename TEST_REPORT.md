@@ -12,9 +12,10 @@ for the latest commit checks. Results below supersede the original report.
 | Node 24.22.3 and pnpm 11.25.0 | PASS | Frozen install, all Next production builds, typechecks and browser suite on native and containerized apps. |
 | Docker 29.9.2 and Compose 2.40.3 | PASS | All six services passed together in CI. Rootless Cloud required temporary build proxy and CA settings. Local HTTP probes now bypass the proxy for loopback only. Disk limits required sequential web container recreation. |
 | Flutter 3.50.4 and Dart 3.14.4 | PASS | SDK checksum verified, native runners and lockfile generated. Analyzer clean and widget test verified inactive trading and money movement controls. |
-| Android and iOS builds | BLOCKED locally | Linux lacks Android SDK and Xcode. See PR checks for hosted debug APK and unsigned iOS build evidence. |
+| Android debug APK | PASS | GitHub Actions mobile job passed twice, including dd03c55. Local Android SDK unavailable. |
+| iOS unsigned build | BLOCKED | Linux lacks Xcode. [macOS job](https://github.com/GGaneshP/exchange/actions/runs/51913241858/job/160503142578) queued at checkpoint. |
 | Python 3.12.14 and workflow | PASS | Four unit tests, sandbox preflight, tracked secret scan and actionlint 1.7.7. |
-| GitHub Actions | Partial | [Run 51912910324](https://github.com/GGaneshP/exchange/actions/runs/51912910324) passed backend-db, web and compose. See PR for subsequent jobs. |
+| GitHub Actions | Partial | [Run 51913241858](https://github.com/GGaneshP/exchange/actions/runs/51913241858) passed backend-db, web, compose and mobile at dd03c55. The unsigned iOS job remains outstanding. |
 
 No public deployment or Phase 2 work. Git 2.56.1. Rust is reserved for Phase 5.
 The Supabase integration used MCP. No standalone CLI is required for these checks.
