@@ -1,5 +1,15 @@
 # Changelog
 
+## Phase 1 continuation in Codex Cloud
+
+- Verified the hosted session pooler and gateway readiness on GitHub Actions
+  with the pinned Supabase CA. Codex Cloud's direct TCP restriction remains.
+
+- Applied the foundation and restricted health role to QbitExchange through Supabase MCP.
+- Added session pooler validation, privilege tests and rootless Docker initialization.
+- Generated mobile runners, restricted emulator HTTP to debug and tested disabled actions.
+- Extended CI to exercise Compose services and SQL permissions.
+
 ## 0.1.0 — 2026-12-26 — Phase 1 foundation
 
 - Initialized the requested Next.js website, trading-web and locked admin apps,

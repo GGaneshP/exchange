@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'api_client.dart';
 
@@ -87,79 +87,80 @@ class Onboarding extends StatelessWidget {
   final VoidCallback onTheme;
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.show_chart,
-              size: 80,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            const SizedBox(height: 25),
-            const Text(
-              'Markets move.\nMove with clarity.',
-              style: TextStyle(fontSize: 34, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            const Text('Next-Generation Multi-Asset Futures Trading Platform'),
-            const SizedBox(height: 24),
-            const SandboxNotice(),
-            const SizedBox(height: 30),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => Navigator.of(context).pushReplacement(
-                  MaterialPageRoute<void>(
-                    builder: (_) => Dashboard(onTheme: onTheme),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.show_chart,
+                  size: 80,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(height: 25),
+                const Text(
+                  'Markets move.\nMove with clarity.',
+                  style: TextStyle(fontSize: 34, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                    'Next-Generation Multi-Asset Futures Trading Platform'),
+                const SizedBox(height: 24),
+                const SandboxNotice(),
+                const SizedBox(height: 30),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(context).pushReplacement(
+                      MaterialPageRoute<void>(
+                        builder: (_) => Dashboard(onTheme: onTheme),
+                      ),
+                    ),
+                    child: const Text('Explore sandbox'),
                   ),
                 ),
-                child: const Text('Explore sandbox'),
-              ),
-            ),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const AuthLayout(register: false),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AuthLayout(register: false),
+                      ),
+                    ),
+                    child: const Text('Sign in preview'),
                   ),
                 ),
-                child: const Text('Sign in preview'),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 class SandboxNotice extends StatelessWidget {
   const SandboxNotice({super.key});
   @override
   Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        children: [
-          Icon(
-            Icons.shield_outlined,
-            color: Theme.of(context).colorScheme.primary,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Icon(
+                Icons.shield_outlined,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Synthetic sandbox only. No accounts, execution, or real funds.',
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 10),
-          const Expanded(
-            child: Text(
-              'Synthetic sandbox only. No accounts, execution, or real funds.',
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 class AuthLayout extends StatelessWidget {
@@ -167,42 +168,43 @@ class AuthLayout extends StatelessWidget {
   final bool register;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(register ? 'Registration' : 'Sign in')),
-    body: ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        const SandboxNotice(),
-        const SizedBox(height: 20),
-        if (register)
-          const TextField(
-            enabled: false,
-            decoration: InputDecoration(labelText: 'Full name'),
-          ),
-        const TextField(
-          enabled: false,
-          decoration: InputDecoration(labelText: 'Email address'),
-        ),
-        const TextField(
-          enabled: false,
-          obscureText: true,
-          decoration: InputDecoration(labelText: 'Password'),
-        ),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: null,
-          child: Text(register ? 'Register disabled' : 'Sign in disabled'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => AuthLayout(register: !register),
+        appBar: AppBar(title: Text(register ? 'Registration' : 'Sign in')),
+        body: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            const SandboxNotice(),
+            const SizedBox(height: 20),
+            if (register)
+              const TextField(
+                enabled: false,
+                decoration: InputDecoration(labelText: 'Full name'),
+              ),
+            const TextField(
+              enabled: false,
+              decoration: InputDecoration(labelText: 'Email address'),
             ),
-          ),
-          child: Text(register ? 'Back to sign in' : 'Registration preview'),
+            const TextField(
+              enabled: false,
+              obscureText: true,
+              decoration: InputDecoration(labelText: 'Password'),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: null,
+              child: Text(register ? 'Register disabled' : 'Sign in disabled'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => AuthLayout(register: !register),
+                ),
+              ),
+              child:
+                  Text(register ? 'Back to sign in' : 'Registration preview'),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }
 
 class Dashboard extends StatefulWidget {
@@ -237,12 +239,12 @@ class _DashboardState extends State<Dashboard> {
     setState(() => apiStatus = 'Checking…');
     try {
       final result = await const QbitApiClient().health();
-      if (mounted)
+      if (mounted) {
         setState(
-          () => apiStatus = result['status'] == 'ok'
-              ? 'API available'
-              : 'API unavailable',
+          () => apiStatus =
+              result['status'] == 'ok' ? 'API available' : 'API unavailable',
         );
+      }
     } catch (_) {
       if (mounted) setState(() => apiStatus = 'API unavailable');
     }
@@ -361,45 +363,45 @@ class _DashboardState extends State<Dashboard> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text('Qbit · ${titles[index]}'),
-      actions: [
-        IconButton(
-          tooltip: 'Change theme',
-          onPressed: widget.onTheme,
-          icon: const Icon(Icons.brightness_6),
+        appBar: AppBar(
+          title: Text('Qbit · ${titles[index]}'),
+          actions: [
+            IconButton(
+              tooltip: 'Change theme',
+              onPressed: widget.onTheme,
+              icon: const Icon(Icons.brightness_6),
+            ),
+          ],
         ),
-      ],
-    ),
-    body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const SandboxNotice(),
-          const SizedBox(height: 12),
-          content(),
-        ],
-      ),
-    ),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: index,
-      onDestinationSelected: (i) => setState(() => index = i),
-      destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.dashboard_outlined),
-          label: 'Home',
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              const SandboxNotice(),
+              const SizedBox(height: 12),
+              content(),
+            ],
+          ),
         ),
-        NavigationDestination(icon: Icon(Icons.list_alt), label: 'Markets'),
-        NavigationDestination(icon: Icon(Icons.show_chart), label: 'Trade'),
-        NavigationDestination(
-          icon: Icon(Icons.account_balance_wallet_outlined),
-          label: 'Wallet',
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: index,
+          onDestinationSelected: (i) => setState(() => index = i),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.dashboard_outlined),
+              label: 'Home',
+            ),
+            NavigationDestination(icon: Icon(Icons.list_alt), label: 'Markets'),
+            NavigationDestination(icon: Icon(Icons.show_chart), label: 'Trade'),
+            NavigationDestination(
+              icon: Icon(Icons.account_balance_wallet_outlined),
+              label: 'Wallet',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              label: 'Profile',
+            ),
+          ],
         ),
-        NavigationDestination(
-          icon: Icon(Icons.person_outline),
-          label: 'Profile',
-        ),
-      ],
-    ),
-  );
+      );
 }

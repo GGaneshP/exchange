@@ -1,13 +1,15 @@
 # Database foundation
 
 Primary cloud target: Supabase PostgreSQL, development project named
-`QbitExchange`. **Cloud authorization, project discovery, pooling and migration
-application remain blocked:** no Supabase MCP connection is currently active.
-Never create a project or apply to another project without approval.
+`QbitExchange`. The existing project was inspected through Supabase MCP before applying both
+migrations. Its public schema and migration history were empty. The foundation
+filename now matches the version assigned by Supabase. For an existing local
+installation of the old 20261226000100 schema, skip the identical foundation
+SQL. Use a separate clean Compose project for a fresh verification.
 
 ## Versioned schema
 
-`supabase/migrations/20261226000100_phase01_foundation.sql` creates these 16
+`supabase/migrations/20261226065529_phase01_foundation.sql` creates these 16
 tables: users, user_profiles, user_sessions, email_verification_tokens,
 password_reset_tokens, roles, permissions, role_permissions, user_roles,
 admin_users, system_settings, audit_logs, market_segments, instruments,
@@ -42,7 +44,8 @@ authentication and must never be applied to Supabase. Test:
 
 ```sh
 psql -v ON_ERROR_STOP=1 -f infrastructure/docker/local-auth-bootstrap.sql
-psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261226000100_phase01_foundation.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261226065529_phase01_foundation.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261226065754_phase01_health_role.sql
 psql -v ON_ERROR_STOP=1 -f tests/foundation_db.sql
 ```
 
@@ -51,16 +54,76 @@ Run on a clean disposable database, not an existing project. The test data
 is rolled back. The health service role only needs a connection and no table
 mutations. Compose uses a separate health password.
 
-## Cloud connection checkpoint
+## Codex Cloud connection
 
-1. Connect Supabase MCP through account authorization; do not paste tokens.
-2. Discover existing development projects and reuse QbitExchange if present.
-3. If absent, stop for approval before creating a free development project;
-   prefer an India region if available.
-4. Verify the exact project scope, PostgreSQL connectivity, migration history,
-   least-privilege roles and secure pooler settings.
-5. Apply reviewed migration only to that authorized development project and
-   verify RLS, table catalog and flags. Keep all database URLs/passwords private.
-6. Use TLS hostname validation for remote PostgreSQL (sslmode=verify-full with
-   trusted CA), TLS Redis where remote, and max five API pool connections at
-   this stage. Never substitute a service-role key in a browser.
+Both migrations are recorded in QbitExchange. The health role migration grants
+CONNECT, limits sessions to five and defaults transactions to read only. It
+sets no password. MCP verified no table access or RLS bypass for this role.
+MCP runs as a management connection and cannot stand in for the Go pool.
+
+### Shared Session Pooler verification
+
+1. In the running Codex Cloud environment, bind a vault secret to the direct
+   runtime variable `DB_PASSWORD` for the backend. Use the rotated database
+   password of the project postgres role. Enter the raw value only in secure
+   settings. Do not encode it, use a frontend variable or put it in a setup script.
+2. Set `SUPABASE_PROJECT_REF` to the development project's reference and leave
+   `DATABASE_URL` empty. The gateway constructs the shared pooler username
+   from the postgres role and project reference. It uses the eu-central-1
+   session host configured in Go, port 5432 and database postgres. The password
+   is assigned directly to pgx after parsing. Certificate and hostname
+   verification are required. No plaintext fallback is allowed.
+3. Ensure the runtime supports outbound PostgreSQL TCP on port 5432 to the
+   configured host. Check project network restrictions and approved egress
+   addresses if refused. HTTP access to MCP alone cannot validate this route.
+4. From services/api-gateway run
+   `QBIT_VERIFY_POOL=1 go test -count=1 ./internal/config -run '^TestDatabasePoolReuse$'`.
+   This checks a read-only session, verified TLS in password mode and two
+   acquisitions using one physical connection. With local Redis available,
+   run `HTTP_ADDR=127.0.0.1:8081 go run ./cmd/server` and check
+   `curl -fsS http://127.0.0.1:8081/ready` from another terminal.
+   Compose intentionally remains isolated from hosted credentials.
+
+The postgres role is privileged. Read-only session defaults are reversible.
+Limit this credential to development verification and remove its binding after
+testing. For ongoing health checks use the restricted qbit_health role through
+the existing DATABASE_URL mode with sslmode=verify-full, the same project
+reference and DB_PASSWORD unset. Never apply the local auth stub to Supabase.
+
+### Diagnosing a refused connection
+
+At implementation commit `60d2fd6`, both runtime variables were present.
+The configured host resolved but refused TCP 5432 inside and outside the
+command sandbox. This happens before the TLS handshake and password exchange.
+Check the Cloud network's outbound PostgreSQL policy and the project's
+approved source addresses. Retest from an authorized route with verify-full.
+Require the reuse test to pass and /ready to return HTTP 200 with both
+dependencies healthy. Migration history is current. No SQL replay is needed.
+
+### GitHub Actions verification
+
+The dedicated **Phase 1 Supabase verification** workflow runs on changes to
+its own file on the trusted codex/phase1-verification branch. It has no PR
+trigger. It checks PostgreSQL TLS before authentication and reports missing
+secrets by name. Codex Personal vault entries do not populate GitHub Actions.
+
+For a reviewed revision only, use GitHub Settings → Secrets and variables →
+Actions → Repository secrets. Set DB_PASSWORD and SUPABASE_PROJECT_REF for
+the authorized development project only. Use temporary credentials, review
+other workflows with repository secret access and remove the bindings after
+verification. The password mode uses a privileged database account with
+reversible read-only defaults. Never add production credentials.
+
+After saving both secrets, re-run the failed job on the reviewed commit.
+GitHub may require a new push to load newly created repository secrets.
+Manual dispatch requires the workflow to exist on the default branch.
+The Go test verifies two acquisitions of one TLS session. The gateway must
+also return healthy and ready with Redis. No migrations, fixtures or financial
+writes are run. Runner success does not change Codex Cloud TCP policy.
+
+The shared pooler uses the [Supabase public root CA](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt).
+The verification workflow checks the published file against a pinned SHA-256
+digest and supplies PGSSLROOTCERT to pgx and the TLS probe. For local password
+mode point PGSSLROOTCERT at the same verified file. Keep verify-full enabled.
+Review any CA rotation against official Supabase documentation before changing
+the pin.

@@ -25,15 +25,8 @@ func main() {
 	}
 	ctx := context.Background()
 	var deps httpapi.Dependencies
-	if cfg.DatabaseURL != "" {
-		poolCfg, err := pgxpool.ParseConfig(cfg.DatabaseURL)
-		if err != nil {
-			logger.Error("invalid database configuration")
-			os.Exit(1)
-		}
-		poolCfg.MaxConns = 5
-		poolCfg.ConnConfig.ConnectTimeout = 3 * time.Second
-		pool, err := pgxpool.NewWithConfig(ctx, poolCfg)
+	if cfg.Pool != nil {
+		pool, err := pgxpool.NewWithConfig(ctx, cfg.Pool)
 		if err != nil {
 			logger.Error("database pool initialization failed")
 			os.Exit(1)

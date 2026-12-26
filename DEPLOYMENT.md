@@ -52,11 +52,10 @@ from `services/api-gateway`. Do not use production resources.
 
 ## Mobile
 
-See apps/mobile/README.md. Android emulator, Android SDK and Flutter are
-required to generate runners and verify an APK. iOS requires macOS/Xcode.
-The app is a development preview and not an installable released app.
+See apps/mobile/README.md for the checked-in runners and debug build.
+Android requires the SDK. iOS requires macOS and Xcode.
 
 ## Cloud
 
-No deployment authorized. Supabase project discovery and secure project-scoped
-connection via MCP are pending. Do not create a project without approval.
+No deployment authorized. QbitExchange has both Phase 1 migrations.
+See DATABASE.md for secure gateway configuration and pool verification.

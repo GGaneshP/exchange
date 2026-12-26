@@ -39,8 +39,7 @@ jobs:
           python-version: '3.12'
       - run: python3 scripts/check_sandbox.py && python3 scripts/check_secrets.py && python3 -m unittest discover -s tests -v
       - run: |
-          psql -h localhost -U postgres -d qbit -v ON_ERROR_STOP=1 -f infrastructure/docker/local-auth-bootstrap.sql -f supabase/migrations/20261226000100_phase01_foundation.sql -f tests/foundation_db.sql
-          psql -h localhost -U postgres -d qbit -v ON_ERROR_STOP=1 -c 'create role qbit_health login; grant connect on database qbit to qbit_health'
+          psql -h localhost -U postgres -d qbit -v ON_ERROR_STOP=1 -f infrastructure/docker/local-auth-bootstrap.sql -f supabase/migrations/20261226065529_phase01_foundation.sql -f supabase/migrations/20261226065754_phase01_health_role.sql -f tests/foundation_db.sql
       - run: go test -race ./... && go vet ./... && go build -o /tmp/qbit-api ./cmd/server
         working-directory: services/api-gateway
       - name: Readiness and fail-closed smoke test
@@ -48,6 +47,7 @@ jobs:
           DATABASE_URL: postgresql://qbit_health@localhost:5432/qbit?sslmode=disable
           REDIS_URL: redis://localhost:6379
         run: |
+          (cd services/api-gateway && QBIT_VERIFY_POOL=1 go test -count=1 ./internal/config -run "^TestDatabasePoolReuse$")
           /tmp/qbit-api & pid=$!
           trap 'kill "$pid" || true' EXIT
           for attempt in {1..30}; do curl -fsS http://localhost:8080/ready && break; sleep 1; done
@@ -84,11 +84,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Compose file without production secrets
-        env:
-          POSTGRES_PASSWORD: compose-validation-only
-          QBIT_DB_HEALTH_PASSWORD: compose-validation-only
-        run: docker compose config --quiet
+      - name: Build and verify isolated sandbox services
+        run: |
+          export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          export QBIT_DB_HEALTH_PASSWORD="$(openssl rand -hex 24)"
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 180
+          curl -fsS http://127.0.0.1:8080/ready
+          docker compose exec -T postgres psql -U postgres -d qbit -v ON_ERROR_STOP=1 < tests/foundation_db.sql
   mobile:
     runs-on: ubuntu-latest
     steps:
@@ -96,9 +99,16 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter create --platforms=android,ios --org com.qbitexchange --project-name qbit_mobile .
-        working-directory: apps/mobile
       - run: flutter pub get && flutter analyze && flutter test
         working-directory: apps/mobile
       - run: flutter build apk --debug
+        working-directory: apps/mobile
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter build ios --debug --no-codesign
         working-directory: apps/mobile

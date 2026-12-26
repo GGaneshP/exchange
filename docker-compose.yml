@@ -1,7 +1,9 @@
 name: qbit-exchange
 services:
   postgres:
-    image: postgres:16-alpine
+    build:
+      context: .
+      dockerfile: infrastructure/docker/postgres.Dockerfile
     environment:
       POSTGRES_DB: qbit
       POSTGRES_USER: postgres
@@ -11,11 +13,8 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./infrastructure/docker/local-auth-bootstrap.sql:/docker-entrypoint-initdb.d/01-auth.sql:ro
-      - ./supabase/migrations/20261226000100_phase01_foundation.sql:/docker-entrypoint-initdb.d/02-foundation.sql:ro
-      - ./infrastructure/docker/local-health-role.sh:/docker-entrypoint-initdb.d/03-health-role.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d qbit"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d qbit"]
       interval: 5s
       timeout: 3s
       retries: 15
@@ -54,7 +53,7 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/ready"]
+      test: ["CMD", "wget", "-Y", "off", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/ready"]
       interval: 10s
       timeout: 4s
       retries: 10
@@ -68,7 +67,7 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3000/"]
+      test: ["CMD", "wget", "-Y", "off", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
       interval: 15s
       timeout: 5s
       retries: 10
@@ -82,7 +81,7 @@ services:
     ports:
       - "127.0.0.1:3001:3001"
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3001/"]
+      test: ["CMD", "wget", "-Y", "off", "-q", "-O", "/dev/null", "http://127.0.0.1:3001/"]
       interval: 15s
       timeout: 5s
       retries: 10
@@ -96,7 +95,7 @@ services:
     ports:
       - "127.0.0.1:3002:3002"
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3002/login"]
+      test: ["CMD", "wget", "-Y", "off", "-q", "-O", "/dev/null", "http://127.0.0.1:3002/login"]
       interval: 15s
       timeout: 5s
       retries: 10

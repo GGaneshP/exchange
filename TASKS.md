@@ -1,29 +1,30 @@
 # Phase 1 tasks
 
-## Delivered and verified locally
+## Completed
 
-- [x] Preserve and use existing GitHub repository, establish monorepo.
-- [x] Versioned PostgreSQL foundation migration; nine instruments, RLS tests.
-- [x] Go API, local PostgreSQL/Redis readiness, fail-closed env and access tests.
-- [x] Public site and trading preview (light/dark themes, chart and disabled orders).
-- [x] Locked admin login and protected module layouts.
-- [x] Flutter Dart source and test scaffold (not build-verified).
-- [x] Dockerfiles, Compose file, local setup, persistent volumes and health checks.
-- [x] Environment example, secret preflight, CI workflow and project documentation.
+- [x] Review main, all three original commits, repository layout and Phase 1 brief.
+- [x] Preserve all existing applications and the Go read-only gateway.
+- [x] Verify clean PostgreSQL migrations, client privileges, role limits, RLS and denied writes.
+- [x] Inspect QbitExchange via Supabase MCP, apply both migrations and confirm cloud catalog and privileges.
+- [x] Validate project-scoped session pooler settings and reject unsafe overrides.
+- [x] Verify PostgreSQL and Redis readiness, API tests and financial operation locks.
+- [x] Build and typecheck all three Next applications and verify browser interactions and admin redirects.
+- [x] Generate Flutter Android and iOS runners and dependency lockfile.
+- [x] Run sandbox, tracked-secret and workflow validation.
+- [x] Recommend private visibility. No repository settings changed.
 
-## Blocked / checkpoint action
+- [x] Verify full Compose health, SQL and web and backend CI jobs.
+- [x] Verify Android debug APK on GitHub Actions at dd03c55.
+- [x] Build unsigned iOS debug application on GitHub macOS runner at 232ae87.
 
-- [ ] User connects official Supabase integration. Discover QbitExchange; obtain
-  approval if new free project required. No changes to unrelated projects.
-- [ ] Validate authorized cloud PostgreSQL connectivity, TLS, pooling,
-  least-privilege role and migration history; apply and verify migration.
-- [ ] Generate platform runners and lockfile using Flutter SDK, run analyze,
-  widget tests and Android build. iOS only on macOS/Xcode.
-- [ ] Run Compose build/up with Docker daemon access; confirm all health checks.
-- [ ] Verify GitHub Actions remote runs after commit.
-- [ ] Review public repository visibility with user; never change it unilaterally.
-- [ ] Obtain explicit approval to close Phase 1 and start Phase 2.
+- [x] Confirm both runtime bindings and verify migration history without changes.
 
-No API/provider/payment keys needed for Phase 1 synthetic development. No
-credentials should be pasted into chat, committed or printed; connect accounts
-through authorized integration workflows.
+- [x] Verify the hosted Supabase session pooler from GitHub Actions with
+  certificate and hostname verification, authentication, read-only session
+  reuse and gateway readiness with Redis (777d937).
+
+## Phase 1 checkpoint
+
+Stop here until explicitly authorized. Direct TCP from Codex Cloud remains
+restricted. Use the approved GitHub runner for hosted checks. Remove temporary
+verification secrets when no longer needed. No live provider or money operations.

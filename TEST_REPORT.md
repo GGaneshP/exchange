@@ -1,3 +1,73 @@
+# Phase 1 verification in Codex Cloud
+
+## Hosted verification at 777d937 — PASS
+
+[GitHub Actions job 160601407084](https://github.com/GGaneshP/exchange/actions/runs/51941815028/job/160601407084)
+passed after both repository secrets were configured. The runner verified
+the pinned Supabase CA, PostgreSQL on TCP 5432, certificate chain and hostname.
+The compiled gateway test authenticated using pgx and verified a read-only
+default and two acquisitions using one physical connection. The actual gateway
+returned healthy and ready with both hosted PostgreSQL and local Redis OK.
+
+The supplied account is privileged. A read-only default does not restrict
+its grants. Use the scoped health role for routine access. The hosted check
+ran no migrations or financial writes. A separate MCP read confirmed both
+migration versions, 16 RLS tables, zero client-writable tables, nine synthetic
+instruments and zero enabled flags. Direct TCP from Codex Cloud remains blocked.
+
+[Full CI on 935fd68](https://github.com/GGaneshP/exchange/actions/runs/51920780578)
+passed all five jobs. The changes since then add the dedicated verification
+workflow and documentation. No application code changed.
+
+## Historical Codex Cloud connection attempt at 60d2fd6 — BLOCKED
+
+[CI run 51917663274](https://github.com/GGaneshP/exchange/actions/runs/51917663274)
+passed backend-db, web, Compose, Android and iOS. CI uses isolated dependencies.
+The hosted check remains separate.
+
+- **PASS** Supabase MCP returned migration versions 20261226065529 and
+  20261226065754. Read-only queries confirmed RLS on 16 of 16 public tables,
+  zero tables writable by client roles, nine synthetic instruments, 12 disabled
+  flags, zero enabled flags and zero admins. The health role has CONNECT,
+  a five-session limit, a read-only default, no RLS bypass and no public table
+  SELECT or DML privileges. No migration was applied.
+- **PASS** Sandbox and tracked-file preflights and four Python tests.
+- **PASS** Go 1.26.12 gateway build and Redis 8.0.2 PONG. The gateway returned
+  HTTP 200 for /health, status, public config and instruments. Status reported
+  synthetic sandbox mode and trading execution disabled. POST requests to
+  orders, deposits and withdrawals each returned 405.
+- **FAIL** Hosted /ready returned HTTP 503 with Redis ok and database unavailable.
+  TestDatabasePoolReuse failed at the first acquisition.
+- **BLOCKED** Both bindings are present. TCP 5432 returned ECONNREFUSED (111)
+  in both sandboxed and unrestricted probes. Certificate verification,
+  authentication, read-only session state and connection reuse remain untested
+  on the hosted path. See DATABASE.md for the retry procedure.
+
+## Foundation checks and earlier evidence
+
+Continuation from 7c2f75a on 2026-12-26. See [PR 1](https://github.com/GGaneshP/exchange/pull/1/checks)
+for the latest commit checks. Results below supersede the original report.
+
+| Check | Outcome | Evidence |
+|---|---|---|
+| Go 1.26.12 | PASS | Race tests, vet, build, readiness with local restricted PostgreSQL role and Redis. POST orders, deposits and withdrawals returned 405. |
+| Supabase MCP | PASS | Inspected empty development schema and history. Applied 20261226065529 and 20261226065754. Verified 16 RLS tables, no client writes, 9 synthetic instruments, 12 disabled flags, zero administrators and restricted health role. A read-only transaction as anon confirmed nine synthetic rows, no user reads and no catalog updates. |
+| Session pool configuration | PASS locally | Raw password handling, certificate and hostname verification settings, five-connection cap and conflicting settings tested. Two local acquisitions reused one read-only connection. |
+| Hosted gateway connection | BLOCKED | Both runtime variables present at 60d2fd6. DNS resolved, but TCP port 5432 returned ECONNREFUSED (111) both inside and outside the command sandbox. TLS, authentication and hosted pool reuse remain unverified. Both migrations confirmed through MCP without reapplication. |
+| PostgreSQL 16.16 and Redis 8.2.13 | PASS | Fresh Docker initialization, rolled-back SQL tests and gateway readiness. |
+| Node 24.22.3 and pnpm 11.25.0 | PASS | Frozen install, all Next production builds, typechecks and browser suite on native and containerized apps. |
+| Docker 29.9.2 and Compose 2.40.3 | PASS | All six services passed together in CI. Rootless Cloud required temporary build proxy and CA settings. Local HTTP probes now bypass the proxy for loopback only. Disk limits required sequential web container recreation. |
+| Flutter 3.50.4 and Dart 3.14.4 | PASS | SDK checksum verified, native runners and lockfile generated. Analyzer clean and widget test verified inactive trading and money movement controls. |
+| Android debug APK | PASS | GitHub Actions mobile job passed twice, including dd03c55. Local Android SDK unavailable. |
+| iOS unsigned build | PASS | [macOS job](https://github.com/GGaneshP/exchange/actions/runs/51913900599/job/160505238190) built the debug app without signing. No device or distribution test. |
+| Python 3.12.14 and workflow | PASS | Four unit tests, sandbox preflight, tracked secret scan and actionlint 1.7.7. |
+| GitHub Actions | PASS | [Run 51913241858](https://github.com/GGaneshP/exchange/actions/runs/51913241858) passed backend-db, web, compose and mobile at dd03c55. [Run 51913900599](https://github.com/GGaneshP/exchange/actions/runs/51913900599) verified iOS, web, Compose and backend on 232ae87. The initial Android attempt encountered HTTP 429 from Maven Central. The Android retry passed, completing all five checks. |
+
+No public deployment or Phase 2 work. Git 2.56.1. Rust is reserved for Phase 5.
+The Supabase integration used MCP. No standalone CLI is required for these checks.
+
+## Historical report from the initial foundation
+
 # Phase 1 verification report
 
 **Date:** 2026-12-26. **Environment:** Linux x86-64, isolated development workspace.

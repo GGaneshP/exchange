@@ -61,5 +61,4 @@ working customer authentication or cloud resources.
 - [Agent instructions](AGENTS.md)
 
 The existing repository is `GGaneshP/exchange`. Phase 2 must not start
-automatically. Cloud Supabase access and unverified environment checks remain
-explicit checkpoint blockers.
+automatically. See TASKS.md for remaining Phase 1 verification.
