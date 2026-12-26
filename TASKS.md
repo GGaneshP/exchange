@@ -19,7 +19,7 @@
 
 ## Verification still open
 
-- [ ] Bind the restricted pooler credential via Codex Cloud secrets and check the gateway
+- [ ] Bind DB_PASSWORD and SUPABASE_PROJECT_REF, restore TCP access and check the gateway
   against the hosted development database over verified TLS. See DATABASE.md.
 
 Phase 2 requires verified Phase 1 and explicit authorization. Keep Binance and

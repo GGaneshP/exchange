@@ -2,16 +2,22 @@
 package config
 
 import (
+	"context"
 	"errors"
 	"net/url"
 	"os"
 	"regexp"
 	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type Config struct {
-	Addr, DatabaseURL, RedisURL string
-	Origins                     []string
+	Addr, RedisURL string
+	Origins        []string
+	Pool           *pgxpool.Config
 }
 
 func get(name, fallback string) string {
@@ -57,7 +63,7 @@ func validateDatabase(u *url.URL, ref string) error {
 func validateConnections(databaseURL, redisURL string) error {
 	ref := get("SUPABASE_PROJECT_REF", "")
 	if ref != "" && databaseURL == "" {
-		return errors.New("Supabase requires DATABASE_URL")
+		return errors.New("Supabase requires database configuration")
 	}
 	if databaseURL != "" {
 		u, err := url.Parse(databaseURL)
@@ -68,6 +74,10 @@ func validateConnections(databaseURL, redisURL string) error {
 			return err
 		}
 	}
+	return validateRedis(redisURL)
+}
+
+func validateRedis(redisURL string) error {
 	if redisURL != "" {
 		u, err := url.Parse(redisURL)
 		if err != nil || (u.Scheme != "redis" && u.Scheme != "rediss") || u.Hostname() == "" {
@@ -78,6 +88,47 @@ func validateConnections(databaseURL, redisURL string) error {
 		}
 	}
 	return nil
+}
+
+const sessionHost = "aws-1-eu-central-1.pooler.supabase.com"
+
+// Keep the runtime password out of the connection string and parser errors.
+func databasePool(dsn, redisURL string) (*pgxpool.Config, error) {
+	password := os.Getenv("DB_PASSWORD")
+	ref := os.Getenv("SUPABASE_PROJECT_REF")
+	if password != "" {
+		if dsn != "" || !projectRef.MatchString(ref) {
+			return nil, errors.New("DB_PASSWORD requires SUPABASE_PROJECT_REF and an empty DATABASE_URL")
+		}
+		dsn = "postgresql://postgres." + ref + "@" + sessionHost + ":5432/postgres?sslmode=verify-full"
+		if err := validateRedis(redisURL); err != nil {
+			return nil, err
+		}
+	} else if err := validateConnections(dsn, redisURL); err != nil {
+		return nil, err
+	}
+	if dsn == "" {
+		return nil, nil
+	}
+	pool, err := pgxpool.ParseConfig(dsn)
+	if err != nil {
+		return nil, errors.New("invalid database configuration")
+	}
+	pool.MaxConns = 5
+	pool.ConnConfig.ConnectTimeout = 3 * time.Second
+	if password != "" {
+		c := pool.ConnConfig
+		if c.Host != sessionHost || c.Port != 5432 || c.Database != "postgres" || c.User != "postgres."+ref ||
+			c.TLSConfig == nil || c.TLSConfig.InsecureSkipVerify || c.TLSConfig.ServerName != sessionHost || len(c.Fallbacks) != 0 {
+			return nil, errors.New("invalid shared pooler configuration")
+		}
+		c.Password = password
+		pool.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
+			_, err := conn.Exec(ctx, "SET default_transaction_read_only = on")
+			return err
+		}
+	}
+	return pool, nil
 }
 
 func Load() (Config, error) {
@@ -97,13 +148,14 @@ func Load() (Config, error) {
 		return Config{}, errors.New("Phase 1 supports development sandbox with synthetic data only")
 	}
 	databaseURL, redisURL := get("DATABASE_URL", ""), get("REDIS_URL", "redis://localhost:6379")
-	if err := validateConnections(databaseURL, redisURL); err != nil {
+	pool, err := databasePool(databaseURL, redisURL)
+	if err != nil {
 		return Config{}, err
 	}
 	return Config{
-		Addr:        get("HTTP_ADDR", ":8080"),
-		DatabaseURL: databaseURL,
-		RedisURL:    redisURL,
-		Origins:     strings.Split(get("CORS_ORIGINS", "http://localhost:3000,http://localhost:3001,http://localhost:3002"), ","),
+		Addr:     get("HTTP_ADDR", ":8080"),
+		Pool:     pool,
+		RedisURL: redisURL,
+		Origins:  strings.Split(get("CORS_ORIGINS", "http://localhost:3000,http://localhost:3001,http://localhost:3002"), ","),
 	}, nil
 }

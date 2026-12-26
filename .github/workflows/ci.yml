@@ -47,6 +47,7 @@ jobs:
           DATABASE_URL: postgresql://qbit_health@localhost:5432/qbit?sslmode=disable
           REDIS_URL: redis://localhost:6379
         run: |
+          (cd services/api-gateway && QBIT_VERIFY_POOL=1 go test -count=1 ./internal/config -run "^TestDatabasePoolReuse$")
           /tmp/qbit-api & pid=$!
           trap 'kill "$pid" || true' EXIT
           for attempt in {1..30}; do curl -fsS http://localhost:8080/ready && break; sleep 1; done

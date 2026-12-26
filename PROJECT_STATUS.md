@@ -15,7 +15,7 @@ advance to Phase 2 automatically.
 | Go API | PASS | Compiled, unit tests and real dependency readiness; no write routes |
 | PostgreSQL local | PASS | Clean PostgreSQL 16.16 migrations and RLS/constraints test |
 | Supabase cloud MCP | PASS | QbitExchange discovered, two migrations applied, RLS and restricted grants verified |
-| Hosted Go pool | BLOCKED | Session pooler secret binding and runtime TLS check outstanding |
+| Hosted Go pool | BLOCKED | DB_PASSWORD absent and TCP 5432 refused before TLS. See DATABASE.md |
 | Redis | PASS | Redis 8.2.13 PING and API readiness |
 | Website | PASS | Production Next build, browser interaction and HTTP route checks |
 | Trading website | PASS | Production Next build and HTTP route checks, synthetic layout only |

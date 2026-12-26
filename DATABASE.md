@@ -61,14 +61,31 @@ CONNECT, limits sessions to five and defaults transactions to read only. It
 sets no password. MCP verified no table access or RLS bypass for this role.
 MCP runs as a management connection and cannot stand in for the Go pool.
 
-1. Set a unique password for qbit_health through a secure database administration
-   channel. Store the resulting session pooler URI as a backend-only DATABASE_URL
-   secret in Codex Cloud. Never use a project owner password or service key.
-2. Set SUPABASE_PROJECT_REF to the exact development project reference. Use
-   the dashboard's session pooler host, port 5432, database postgres, username
-   qbit_health.<project-ref>, URL-encoded password and sslmode=verify-full.
-   Point sslrootcert at a trusted CA file if required. No additional URL options
-   are accepted. Keep REDIS_URL local or use rediss for remote Redis.
-3. Run the gateway directly with these bindings and check GET /ready for both
-   dependencies. Compose deliberately uses its isolated local database. Never
-   send the local auth bootstrap or SQL test fixtures to a hosted project.
+### Shared Session Pooler verification
+
+1. In the running Codex Cloud environment, bind a vault secret to the direct
+   runtime variable `DB_PASSWORD` for the backend. Use the rotated database
+   password of the project postgres role. Enter the raw value only in secure
+   settings. Do not encode it, use a frontend variable or put it in a setup script.
+2. Set `SUPABASE_PROJECT_REF` to the development project's reference and leave
+   `DATABASE_URL` empty. The gateway constructs the shared pooler username
+   from the postgres role and project reference. It uses the eu-central-1
+   session host configured in Go, port 5432 and database postgres. The password
+   is assigned directly to pgx after parsing. Certificate and hostname
+   verification are required. No plaintext fallback is allowed.
+3. Ensure the runtime supports outbound PostgreSQL TCP on port 5432 to the
+   configured host. Check project network restrictions and approved egress
+   addresses if refused. HTTP access to MCP alone cannot validate this route.
+4. From services/api-gateway run
+   `QBIT_VERIFY_POOL=1 go test -count=1 ./internal/config -run '^TestDatabasePoolReuse$'`.
+   This checks a read-only session, verified TLS in password mode and two
+   acquisitions using one physical connection. With local Redis available,
+   run `HTTP_ADDR=127.0.0.1:8081 go run ./cmd/server` and check
+   `curl -fsS http://127.0.0.1:8081/ready` from another terminal.
+   Compose intentionally remains isolated from hosted credentials.
+
+The postgres role is privileged. Read-only session defaults are reversible.
+Limit this credential to development verification and remove its binding after
+testing. For ongoing health checks use the restricted qbit_health role through
+the existing DATABASE_URL mode with sslmode=verify-full, the same project
+reference and DB_PASSWORD unset. Never apply the local auth stub to Supabase.

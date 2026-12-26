@@ -1,6 +1,12 @@
 package config
 
 import (
+	"context"
+	"crypto/tls"
+	"os"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 	"strings"
 	"testing"
 )
@@ -22,6 +28,8 @@ func TestSafeDefaults(t *testing.T) {
 }
 
 func TestRemoteConnectionsRequireTLS(t *testing.T) {
+	t.Setenv("DB_PASSWORD", "")
+	t.Setenv("SUPABASE_PROJECT_REF", "")
 	for _, test := range []struct {
 		db, redis string
 		valid     bool
@@ -65,5 +73,74 @@ func TestSupabaseSessionPool(t *testing.T) {
 		if (err == nil) != test.valid || (err != nil && strings.Contains(err.Error(), "fixture")) {
 			t.Errorf("expected valid=%v and sanitized error", test.valid)
 		}
+	}
+}
+
+func TestSharedSessionPassword(t *testing.T) {
+	const ref = "abcdefghijklmnopqrst"
+	const fixture = "test@:/?%# +"
+	t.Setenv("SUPABASE_PROJECT_REF", ref)
+	t.Setenv("DB_PASSWORD", fixture)
+	t.Setenv("DATABASE_URL", "")
+	t.Setenv("REDIS_URL", "redis://localhost:6379")
+	cfg, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool := cfg.Pool
+	c := pool.ConnConfig
+	if c.Password != fixture || strings.Contains(pool.ConnString(), "test") || c.User != "postgres."+ref || c.Host != sessionHost ||
+		c.Port != 5432 || c.Database != "postgres" || pool.MaxConns != 5 || pool.AfterConnect == nil ||
+		c.TLSConfig == nil || c.TLSConfig.InsecureSkipVerify || c.TLSConfig.ServerName != sessionHost || len(c.Fallbacks) > 0 {
+		t.Fatal("unexpected session pool settings")
+	}
+	for _, pair := range [][2]string{{"DB_PASSWORD", ""}, {"SUPABASE_PROJECT_REF", ""}, {"SUPABASE_PROJECT_REF", "invalid@host"}, {"DATABASE_URL", "postgresql://localhost/db"}, {"REDIS_URL", "redis://remote.example"}} {
+		t.Run(pair[0], func(t *testing.T) {
+			t.Setenv(pair[0], pair[1])
+			if _, err := Load(); err == nil || strings.Contains(err.Error(), fixture) {
+				t.Fatal("invalid settings accepted or password exposed")
+			}
+		})
+	}
+}
+
+// Opt-in only. Never print pgx connection errors or server details.
+func TestDatabasePoolReuse(t *testing.T) {
+	if os.Getenv("QBIT_VERIFY_POOL") != "1" {
+		t.Skip("requires a development database")
+	}
+	cfg, err := Load()
+	if err != nil || cfg.Pool == nil {
+		t.Fatal("database configuration unavailable")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	pool, err := pgxpool.NewWithConfig(ctx, cfg.Pool)
+	if err != nil {
+		t.Fatal("pool creation failed")
+	}
+	defer pool.Close()
+	for i := 0; i < 2; i++ {
+		conn, err := pool.Acquire(ctx)
+		if err != nil {
+			t.Fatal("database connection failed")
+		}
+		pg := conn.Conn().PgConn()
+		state := pg.Conn()
+		var readOnly string
+		err = conn.QueryRow(ctx, "SHOW transaction_read_only").Scan(&readOnly)
+		conn.Release()
+		if err != nil || readOnly != "on" {
+			t.Fatal("read-only session check failed")
+		}
+		if os.Getenv("DB_PASSWORD") != "" {
+			tlsConn, ok := state.(*tls.Conn)
+			if !ok || len(tlsConn.ConnectionState().VerifiedChains) == 0 {
+				t.Fatal("TLS verification missing")
+			}
+		}
+	}
+	if pool.Stat().NewConnsCount() != 1 || pool.Stat().AcquireCount() != 2 {
+		t.Fatal("expected both acquisitions to reuse one session")
 	}
 }

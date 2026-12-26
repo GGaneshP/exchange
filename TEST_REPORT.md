@@ -7,7 +7,8 @@ for the latest commit checks. Results below supersede the original report.
 |---|---|---|
 | Go 1.26.12 | PASS | Race tests, vet, build, readiness with local restricted PostgreSQL role and Redis. POST orders, deposits and withdrawals returned 405. |
 | Supabase MCP | PASS | Inspected empty development schema and history. Applied 20261226065529 and 20261226065754. Verified 16 RLS tables, no client writes, 9 synthetic instruments, 12 disabled flags, zero administrators and restricted health role. A read-only transaction as anon confirmed nine synthetic rows, no user reads and no catalog updates. |
-| Hosted gateway connection | BLOCKED | No backend pooler secret bound. Validation unit tests passed. Live session pooler, password and TLS handshake still need a runtime check. |
+| Session pool configuration | PASS locally | Raw password handling, certificate and hostname verification settings, five-connection cap and conflicting settings tested. Two local acquisitions reused one read-only connection. |
+| Hosted gateway connection | BLOCKED | No DB_PASSWORD binding. DNS resolved, but TCP port 5432 returned ECONNREFUSED (111) both inside and outside the command sandbox. TLS, authentication and hosted pool reuse remain unverified. Both migrations confirmed through MCP without reapplication. |
 | PostgreSQL 16.16 and Redis 8.2.13 | PASS | Fresh Docker initialization, rolled-back SQL tests and gateway readiness. |
 | Node 24.22.3 and pnpm 11.25.0 | PASS | Frozen install, all Next production builds, typechecks and browser suite on native and containerized apps. |
 | Docker 29.9.2 and Compose 2.40.3 | PASS | All six services passed together in CI. Rootless Cloud required temporary build proxy and CA settings. Local HTTP probes now bypass the proxy for loopback only. Disk limits required sequential web container recreation. |
