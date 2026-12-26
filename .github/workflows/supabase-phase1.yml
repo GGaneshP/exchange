@@ -1,0 +1,89 @@
+name: Phase 1 Supabase verification
+on:
+  push:
+    branches: [codex/phase1-verification]
+    paths: [.github/workflows/supabase-phase1.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.repository == 'GGaneshP/exchange' && github.ref == 'refs/heads/codex/phase1-verification'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      redis:
+        image: redis:8.2-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - name: Verify PostgreSQL TCP and TLS without credentials
+        run: |
+          python3 - <<'PY'
+          import socket, ssl, struct
+          host = "aws-1-eu-central-1.pooler.supabase.com"
+          with socket.create_connection((host, 5432), timeout=10) as sock:
+              print("PASS TCP 5432")
+              sock.sendall(struct.pack("!II", 8, 80877103))  # PostgreSQL SSLRequest
+              if sock.recv(1) != b"S":
+                  raise SystemExit("Server refused TLS")
+              with ssl.create_default_context().wrap_socket(sock, server_hostname=host):
+                  print("PASS certificate chain and hostname")
+          PY
+      - name: Require both Actions secrets
+        if: always() && !cancelled()
+        env:
+          HAS_PASSWORD: ${{ secrets.DB_PASSWORD != '' }}
+          HAS_REF: ${{ secrets.SUPABASE_PROJECT_REF != '' }}
+        run: |
+          missing=0
+          if [[ "$HAS_PASSWORD" != true ]]; then
+            echo "::error::BLOCKED DB_PASSWORD unavailable"
+            missing=1
+          fi
+          if [[ "$HAS_REF" != true ]]; then
+            echo "::error::BLOCKED SUPABASE_PROJECT_REF unavailable"
+            missing=1
+          fi
+          exit "$missing"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: services/api-gateway/go.mod
+          cache: false
+      - name: Build before providing credentials
+        working-directory: services/api-gateway
+        run: |
+          go test -mod=readonly -c -o "$RUNNER_TEMP/pool.test" ./internal/config
+          go build -mod=readonly -o "$RUNNER_TEMP/gateway" ./cmd/server
+      - name: Verify authenticated read-only pool reuse and gateway readiness
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          QBIT_VERIFY_POOL: '1'
+          HTTP_ADDR: 127.0.0.1:18080
+          REDIS_URL: redis://127.0.0.1:6379
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          if ! "$RUNNER_TEMP/pool.test" -test.run '^TestDatabasePoolReuse$' -test.timeout 30s -test.v 2>&1 |
+              grep -E '^--- PASS: TestDatabasePoolReuse ' >/dev/null; then
+            echo "::error::Hosted authentication, verified TLS, read-only session or pool reuse failed"
+            exit 1
+          fi
+          echo "PASS authenticated pgx connection, verified TLS, read-only session and pool reuse"
+          "$RUNNER_TEMP/gateway" >/dev/null 2>&1 & pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          unset DB_PASSWORD SUPABASE_PROJECT_REF
+          curl -fsS --retry 5 --retry-connrefused --max-time 5 "http://$HTTP_ADDR/health" |
+            jq -e '.status == "ok"' >/dev/null
+          curl -fsS --max-time 6 "http://$HTTP_ADDR/ready" |
+            jq -e '.status == "ready" and .database == "ok" and .redis == "ok"' >/dev/null
+          echo "PASS gateway health, hosted database and local Redis readiness"

@@ -99,3 +99,24 @@ Check the Cloud network's outbound PostgreSQL policy and the project's
 approved source addresses. Retest from an authorized route with verify-full.
 Require the reuse test to pass and /ready to return HTTP 200 with both
 dependencies healthy. Migration history is current. No SQL replay is needed.
+
+### GitHub Actions verification
+
+The dedicated **Phase 1 Supabase verification** workflow runs on changes to
+its own file on the trusted codex/phase1-verification branch. It has no PR
+trigger. It checks PostgreSQL TLS before authentication and reports missing
+secrets by name. Codex Personal vault entries do not populate GitHub Actions.
+
+For a reviewed revision only, use GitHub Settings → Secrets and variables →
+Actions → Repository secrets. Set DB_PASSWORD and SUPABASE_PROJECT_REF for
+the authorized development project only. Use temporary credentials, review
+other workflows with repository secret access and remove the bindings after
+verification. The password mode uses a privileged database account with
+reversible read-only defaults. Never add production credentials.
+
+After saving both secrets, re-run the failed job on the reviewed commit.
+GitHub may require a new push to load newly created repository secrets.
+Manual dispatch requires the workflow to exist on the default branch.
+The Go test verifies two acquisitions of one TLS session. The gateway must
+also return healthy and ready with Redis. No migrations, fixtures or financial
+writes are run. Runner success does not change Codex Cloud TCP policy.
