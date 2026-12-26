@@ -1,6 +1,25 @@
 # Phase 1 verification in Codex Cloud
 
-## Hosted verification at 60d2fd6 — BLOCKED
+## Hosted verification at 777d937 — PASS
+
+[GitHub Actions job 160601407084](https://github.com/GGaneshP/exchange/actions/runs/51941815028/job/160601407084)
+passed after both repository secrets were configured. The runner verified
+the pinned Supabase CA, PostgreSQL on TCP 5432, certificate chain and hostname.
+The compiled gateway test authenticated using pgx and verified a read-only
+default and two acquisitions using one physical connection. The actual gateway
+returned healthy and ready with both hosted PostgreSQL and local Redis OK.
+
+The supplied account is privileged. A read-only default does not restrict
+its grants. Use the scoped health role for routine access. The hosted check
+ran no migrations or financial writes. A separate MCP read confirmed both
+migration versions, 16 RLS tables, zero client-writable tables, nine synthetic
+instruments and zero enabled flags. Direct TCP from Codex Cloud remains blocked.
+
+[Full CI on 935fd68](https://github.com/GGaneshP/exchange/actions/runs/51920780578)
+passed all five jobs. The changes since then add the dedicated verification
+workflow and documentation. No application code changed.
+
+## Historical Codex Cloud connection attempt at 60d2fd6 — BLOCKED
 
 [CI run 51917663274](https://github.com/GGaneshP/exchange/actions/runs/51917663274)
 passed backend-db, web, Compose, Android and iOS. CI uses isolated dependencies.

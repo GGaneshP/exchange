@@ -5,17 +5,17 @@
 **Repository:** https://github.com/GGaneshP/exchange · branch codex/phase1-verification (base main) · public
 (visibility unchanged; recommend private, approval required).
 
-The exact checked-out checkpoint ID is obtained with `git rev-parse HEAD`;
-the foundation commit is published only after local verification. Do not
-advance to Phase 2 automatically.
+**Phase 1 verified for development.** The [hosted pool verification](https://github.com/GGaneshP/exchange/actions/runs/51941815028/job/160601407084)
+passed on GitHub Actions at 777d937. Direct PostgreSQL TCP remains unavailable
+in the Codex Cloud environment. No production deployment or Phase 2 work.
 
 | Domain | Status | Evidence / remaining work |
 |---|---|---|
 | Repo and monorepo | PASS | Existing repo preserved, workspace opened, no new repository |
-| Go API | PASS | Local readiness passed. Hosted /health 200 and /ready 503. Financial POSTs returned 405 |
+| Go API | PASS | Local and GitHub-hosted /health and /ready passed. Financial POSTs returned 405 |
 | PostgreSQL local | PASS | Clean PostgreSQL 16.16 migrations and RLS/constraints test |
 | Supabase cloud MCP | PASS | QbitExchange discovered, two migrations applied, RLS and restricted grants verified |
-| Hosted Go pool | BLOCKED | Both runtime variables present. TCP 5432 refused before TLS. See DATABASE.md |
+| Hosted Go pool | PASS | Verified TLS, authentication, read-only default, pool reuse and gateway readiness on GitHub Actions |
 | Redis | PASS | Redis 8.0.2 PONG and gateway Redis probe ok in this run |
 | Website | PASS | Production Next build, browser interaction and HTTP route checks |
 | Trading website | PASS | Production Next build and HTTP route checks, synthetic layout only |
@@ -23,9 +23,9 @@ advance to Phase 2 automatically.
 | Mobile | PASS | Flutter analysis, widget test, Android debug APK and unsigned iOS debug build passed. No signing or device test. |
 | Docker Compose syntax | PASS | Compose CLI config validation |
 | Docker runtime | PASS | All services and SQL assertions passed in GitHub Actions run 51912910324 |
-| CI | PASS at 60d2fd6 | Hosted backend, Compose, web and both mobile targets verified. See TEST_REPORT.md for individual runs. |
+| CI | PASS at 935fd68 | Hosted backend, Compose, web and both mobile targets verified. See TEST_REPORT.md for individual runs. |
 | Real-money operations | PASS (disabled) | startup flags, no writes, DB constraints, disabled UI |
-| Phase 2 readiness | BLOCKED | Phase 1 must close its remaining checks; user authorization required |
+| Phase 2 readiness | BLOCKED | Explicit authorization required. Work stopped at Phase 1 |
 
 The web previews use synthetic market fixtures; no provider calls, authentication,
 user money, paper execution, wallets or administrative capabilities are active.

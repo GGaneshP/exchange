@@ -19,10 +19,12 @@
 
 - [x] Confirm both runtime bindings and verify migration history without changes.
 
-## Verification still open
+- [x] Verify the hosted Supabase session pooler from GitHub Actions with
+  certificate and hostname verification, authentication, read-only session
+  reuse and gateway readiness with Redis (777d937).
 
-- [ ] Restore TCP access to the session pooler on 5432 and check the gateway
-  against the hosted development database over verified TLS. See DATABASE.md.
+## Phase 1 checkpoint
 
-Phase 2 requires verified Phase 1 and explicit authorization. Keep Binance and
-Upstox synthetic. No provider credentials or payment services are required.
+Stop here until explicitly authorized. Direct TCP from Codex Cloud remains
+restricted. Use the approved GitHub runner for hosted checks. Remove temporary
+verification secrets when no longer needed. No live provider or money operations.
