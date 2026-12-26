@@ -11,9 +11,17 @@ begin
   raise exception 'allowed live flag';
  exception when check_violation then null;
  end;
- if exists (select 1 from pg_tables where schemaname='public'
-  and tablename in ('users','admin_users','audit_logs','instruments') and not rowsecurity) then
-  raise exception 'RLS missing'; end if;
+ if (select count(*) from pg_tables where schemaname='public' and rowsecurity) <> 16 then
+  raise exception 'expected RLS on all 16 foundation tables'; end if;
+ if not exists (select 1 from pg_roles where rolname='qbit_health' and rolcanlogin
+  and not rolsuper and not rolbypassrls and rolconnlimit=5
+  and has_database_privilege(rolname,current_database(),'CONNECT')) then
+  raise exception 'invalid health role'; end if;
+ if exists (select from pg_class where relnamespace='public'::regnamespace and relkind='r'
+  and (has_table_privilege('qbit_health',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')
+   or has_table_privilege('anon',oid,'INSERT,UPDATE,DELETE,TRUNCATE')
+   or has_table_privilege('authenticated',oid,'INSERT,UPDATE,DELETE,TRUNCATE'))) then
+  raise exception 'unexpected application privileges'; end if;
 end $$;
 insert into auth.users(id) values ('aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa'),('bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb');
 insert into public.users(id) select id from auth.users where id in ('aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb');

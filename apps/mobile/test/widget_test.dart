@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qbit_mobile/main.dart';
 
@@ -11,5 +12,25 @@ void main() {
     await tester.tap(find.text('Trade'));
     await tester.pumpAndSettle();
     expect(find.text('Order execution disabled'), findsOneWidget);
+    expect(
+        tester
+            .widget<FilledButton>(
+                find.widgetWithText(FilledButton, 'Order execution disabled'))
+            .onPressed,
+        isNull);
+    await tester.tap(find.text('Wallet'));
+    await tester.pumpAndSettle();
+    expect(
+        tester
+            .widget<FilledButton>(
+                find.widgetWithText(FilledButton, 'Deposit disabled'))
+            .onPressed,
+        isNull);
+    expect(
+        tester
+            .widget<OutlinedButton>(
+                find.widgetWithText(OutlinedButton, 'Withdrawal disabled'))
+            .onPressed,
+        isNull);
   });
 }

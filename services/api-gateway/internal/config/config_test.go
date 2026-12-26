@@ -1,6 +1,9 @@
 package config
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestLiveFlagsFailClosed(t *testing.T) {
 	for _, key := range []string{"LIVE_TRADING_ENABLED", "REAL_DEPOSITS_ENABLED", "REAL_WITHDRAWALS_ENABLED", "EXTERNAL_ORDER_ROUTING_ENABLED", "QBIT_REAL_MONEY_ENABLED", "BINANCE_ENABLED", "UPSTOX_ENABLED", "OTP_ENABLED", "OPTIONS_TRADING_ENABLED"} {
@@ -33,6 +36,34 @@ func TestRemoteConnectionsRequireTLS(t *testing.T) {
 		_, err := Load()
 		if (err == nil) != test.valid {
 			t.Fatalf("expected valid=%v", test.valid)
+		}
+	}
+}
+
+func TestSupabaseSessionPool(t *testing.T) {
+	const ref = "abcdefghijklmnopqrst"
+	const base = "postgresql://qbit_health." + ref + ":fixture@aws-0-region.pooler.supabase.com:5432/postgres?sslmode=verify-full"
+	for _, test := range []struct {
+		project, dsn string
+		valid        bool
+	}{
+		{ref, base, true},
+		{ref, base + "&sslrootcert=/tmp/ca.crt", true},
+		{"", base, false},
+		{ref, "", false},
+		{"zzzzzzzzzzzzzzzzzzzz", base, false},
+		{ref, strings.Replace(base, "qbit_health", "postgres", 1), false},
+		{ref, strings.Replace(base, "5432", "6543", 1), false},
+		{ref, base + "&host=localhost", false},
+		{ref, base + "&sslmode=disable", false},
+		{ref, strings.Replace(base, "verify-full", "require", 1), false},
+		{ref, "postgresql://localhost/db", false},
+		{"", "postgresql://localhost/db?host=remote.example", false},
+	} {
+		t.Setenv("SUPABASE_PROJECT_REF", test.project)
+		err := validateConnections(test.dsn, "")
+		if (err == nil) != test.valid || (err != nil && strings.Contains(err.Error(), "fixture")) {
+			t.Errorf("expected valid=%v and sanitized error", test.valid)
 		}
 	}
 }
