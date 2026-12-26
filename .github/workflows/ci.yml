@@ -55,6 +55,8 @@ jobs:
           curl -fsS http://localhost:8080/ready
           curl -fsS http://localhost:8080/api/v1/config/public
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/v1/deposits)" = 405
+      - name: Verify isolated email links and authenticator MFA
+        run: bash scripts/test_auth_local.sh
   web:
     runs-on: ubuntu-latest
     env:

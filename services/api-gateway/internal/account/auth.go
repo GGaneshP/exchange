@@ -199,6 +199,10 @@ func (s *Service) auth(w http.ResponseWriter, r *http.Request, path string, p ob
 	}
 	me, status := s.rpc(ctx, raw, "me", object{"device": p["device"]})
 	if status != 200 {
+		s.call(ctx, "POST", "/auth/v1/logout?scope=local", raw, nil)
+		if path == "auth/refresh" {
+			clear(w)
+		}
 		fail(w, 403, "access_denied")
 		return
 	}

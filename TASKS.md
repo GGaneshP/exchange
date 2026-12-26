@@ -1,3 +1,14 @@
+# Phase 2 tasks
+
+- [x] Inspect Phase 1, preserve its branch and open a stacked draft.
+- [x] Apply and inspect the tested accounts migration in the authorized project.
+- [x] Add gateway sessions, website, staff routes, mobile integration, synthetic KYC and demo wallet state.
+- [x] Exercise local Supabase Auth and isolated mail, database controls and security regressions.
+- [ ] Verify the real gateway against a hosted test identity, including email change, refresh rotation and revocation. Validate expired links with the actual provider.
+- [ ] Approve mail delivery, connect event delivery, verify branded messages and Google linking. Install and test app associations with approved signing identities.
+- [ ] Provision reviewed test staff and run end-to-end role checks. Complete security and legal review before collecting any personal data.
+- [ ] Confirm removal of temporary verification secrets. Obtain explicit approval before Phase 3.
+
 # Phase 1 tasks
 
 ## Completed
@@ -25,6 +36,6 @@
 
 ## Phase 1 checkpoint
 
-Stop here until explicitly authorized. Direct TCP from Codex Cloud remains
+Historical checkpoint. Direct TCP from Codex Cloud remains
 restricted. Use the approved GitHub runner for hosted checks. Remove temporary
 verification secrets when no longer needed. No live provider or money operations.

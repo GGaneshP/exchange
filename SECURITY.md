@@ -1,15 +1,13 @@
 # Security controls and unresolved prerequisites
 
-Phase 1 is a local sandbox, not an authorized exchange.
+Phase 2 remains a development sandbox. See [the identity boundary](docs/AUTHENTICATION.md) and [staff controls](docs/ADMIN_PROVISIONING.md).
 
 - Server startup rejects live trading, real deposit/withdrawal, external
-  routing, provider activation, options, OTP and AI flags. No write routes
+  routing, provider activation, options, customer OTP and AI flags. No financial write routes
   or execution/financial modules exist. Changing flags alone cannot activate them.
-- Administrative proxy and protected server layout deny all admin routes.
-  No administrator credentials are seeded. Login/registration forms are
-  disabled and do not collect or transmit sensitive data.
-- RLS and explicit revocation protect public foundation tables; catalog only
-  and own-profile reads are allowed. No plaintext passwords/token storage.
+- Staff access requires a verified TOTP factor, AAL2 and a live database grant.
+  No staff credentials are seeded. Use synthetic accounts only.
+- RLS and explicit revocation protect public foundation tables; direct catalog reads and session-gated RPC access are allowed. No app password hashes.
 - PostgreSQL max pool size five; Redis bounded pool. Remote database requires
   `sslmode=verify-full` and remote Redis requires TLS. Local Compose uses an
   isolated development DB/cache and health-only role, bound to loopback.

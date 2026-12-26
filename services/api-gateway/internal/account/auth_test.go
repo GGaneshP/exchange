@@ -135,3 +135,17 @@ func TestIdentityFlow(t *testing.T) {
 	}
 	call("login", signup, true, 429)
 }
+
+func TestRejectUntrustedContent(t *testing.T) {
+	for _, data := range []string{"", "bad!", "PHN2Zy8+"} {
+		if _, err := avatar(data); err == nil {
+			t.Fatal("non-image accepted")
+		}
+	}
+	if op, _ := route("PATCH", "admin/users/1%20OR%20true/status"); op != "" {
+		t.Fatal("non-UUID accepted")
+	}
+	if op, _ := route("POST", "wallet/provisioning-status"); op != "" {
+		t.Fatal("wallet write accepted")
+	}
+}

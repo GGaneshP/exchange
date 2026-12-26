@@ -1,3 +1,9 @@
+# Phase 2 development checkpoint
+
+Draft [PR #2](https://github.com/GGaneshP/exchange/pull/2) stacks on the verified Phase 1 branch at 2364dcb. PR #1 was open at branch creation. Development only. The sections below headed Phase 1 are historical.
+
+The hosted migration and Auth discovery were verified. Local provider tests exercise email links, recovery and MFA. Hosted sign-ins, Google, approved mail, verified mobile links and staff sign-off are outstanding. See [tests](TEST_REPORT.md) and [setup](docs/SUPABASE_AUTH_SETUP.md). Phase 3 is blocked. No live trading, options, external routing or payments.
+
 # Qbit Exchange — Phase 1 checkpoint
 
 **Date:** 2026-12-26 (Asia/Kolkata)

@@ -20,6 +20,26 @@ try {
   assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
   await page.goto(website+"/login");
   assert.equal(await page.getByLabel("Email address").isEnabled(),true);
+  // Synthetic browser boundary. Only the gateway is mocked in this scenario.
+  const attack='<img src=x onerror=window.xss=true>';
+  await page.route("**/api/v1/**",async route=>{
+    const req=route.request();
+    const headers={"Access-Control-Allow-Origin":new URL(website).origin,"Access-Control-Allow-Credentials":"true","Access-Control-Allow-Headers":"Content-Type,X-Qbit","Access-Control-Allow-Methods":"GET,POST,PATCH"};
+    if(req.method()==="OPTIONS")return route.fulfill({status:204,headers});
+    if(req.url().endsWith("/auth/login")){
+      assert.equal(req.headers()["x-qbit"],"1");
+      return route.fulfill({headers,json:{authenticated:true}});
+    }
+    return route.fulfill({headers,json:{display_name:attack,email:"fixture@example.invalid",country:"IN",timezone:"Asia/Kolkata",status:"active",kyc:"not_submitted"}});
+  });
+  await page.getByLabel("Email address").fill("fixture@example.invalid");
+  await page.locator("input[name=password]").fill("Synthetic-test1!");
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  await page.waitForURL("**/profile");
+  await page.getByLabel("Full name").waitFor();
+  assert.equal(await page.getByLabel("Full name").inputValue(),attack);
+  assert.equal(await page.evaluate(()=>window.xss),undefined);
+  await page.unroute("**/api/v1/**");
   await page.goto(trading,{waitUntil:"networkidle"});
   await page.locator("canvas").first().waitFor();
   await page.getByRole("button",{name:/GOLD Gold/}).click();

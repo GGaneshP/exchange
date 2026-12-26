@@ -136,7 +136,7 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		jsonResponse(w, status, map[string]string{"status": state, "database": db, "redis": redis})
 	case "/api/v1/status":
-		jsonResponse(w, 200, map[string]any{"service": "qbit-api", "phase": 1, "mode": "sandbox", "market_data": "synthetic", "trading_execution": false})
+		jsonResponse(w, 200, map[string]any{"service": "qbit-api", "phase": 2, "mode": "sandbox", "market_data": "synthetic", "trading_execution": false})
 	case "/api/v1/config/public":
 		jsonResponse(w, 200, map[string]any{"app_name": "Qbit Exchange", "currency": "INR", "timezone": "Asia/Kolkata", "paper_starting_balance": "100000.00", "market_data_mode": "synthetic", "paper_trading_enabled": false, "live_trading_enabled": false, "real_deposits_enabled": false, "real_withdrawals_enabled": false, "external_order_routing_enabled": false, "options_trading_enabled": false, "otp_enabled": false, "authentication_available": false})
 	case "/api/v1/instruments":

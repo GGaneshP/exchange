@@ -1,3 +1,22 @@
+# Phase 2 verification
+
+The Phase 1 results below are historical. [Draft PR #2](https://github.com/GGaneshP/exchange/pull/2) targets the verified Phase 1 branch. [CI for d31860e](https://github.com/GGaneshP/exchange/actions/runs/51947483204) built the Android debug app and passed web, backend and Compose. Check the PR's latest Actions results for the current commit and unsigned iOS build.
+
+| Scope | Evidence | Result |
+|---|---|---|
+| Development Supabase | Migration 20261226122012 listed, trigger enabled, 21 RLS tables, anonymous execute denied, zero seeded admins | PASS |
+| Hosted Auth discovery | Settings and ES256 JWKS 200, email confirmation required, anonymous RPC 401 | PASS |
+| Local Auth server with Mailpit | Synthetic registration, duplicate identity count, unverified denial, single-use confirmation, password login, wrong password, reset, global logout, replay denial and verified TOTP session | PASS |
+| Go gateway with mocked Auth | Race tests, vet, build, issuer, audience, signature, expiry, password validation, generic mail responses, forged state rejection, CSRF header, cookie flags, limiter, mocked expired links | PASS |
+| PostgreSQL with local Auth fixtures | Session expiry and revocation, restriction checks for suspended accounts, cross-user isolation, metadata escalation denial, MFA gate, KYC review, profile and settings, wallet uniqueness and audit | PASS |
+| Next.js and Chromium | Three builds and typechecks, browser smoke including simulated login and inert markup, locked orders and unauthorized staff redirects | PASS |
+| Flutter local | Analyzer and widget regression test for sandbox navigation and disabled operations | PASS |
+| Hosted account lifecycle | No live synthetic test inbox or reviewed administrator identity used. No hosted sign-in or recovery claimed | BLOCKED |
+| Google and application links | Google disabled in project settings. Approved HTTPS association host and signing identities pending | BLOCKED |
+| Event delivery | Templates and event records exist. Consumer, SMTP approval and actual notifications pending | BLOCKED |
+
+Reproduce local provider tests with bash scripts/test_auth_local.sh. The gateway tests use a mock HTTP provider separately from the local Auth container. The browser smoke test mocks account responses. These do not establish complete end-to-end hosted user authentication. Temporary repository Actions secret management returned HTTP 403. Follow docs/SUPABASE_AUTH_SETUP.md for cleanup. Phase 3 remains blocked.
+
 # Phase 1 verification in Codex Cloud
 
 ## Hosted verification at 777d937 — PASS

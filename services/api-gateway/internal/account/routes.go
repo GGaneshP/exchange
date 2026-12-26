@@ -130,7 +130,7 @@ func (s *Service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	raw := token(r)
 	claims, ok := s.validate(ctx, raw)
 	if !ok {
-		if op == "logout" {
+		if op == "logout" && cookie(r, "refresh") == "" {
 			clear(w)
 		}
 		fail(w, 401, "sign_in_required")

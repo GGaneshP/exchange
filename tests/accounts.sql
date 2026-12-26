@@ -43,4 +43,10 @@ do $$ begin begin perform public.qbit_account('me'); raise exception 'revoked';e
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
 select set_config('request.jwt.claims','{"session_id":"20000000-0000-4000-8000-000000000002"}',true);
 do $$ begin begin perform public.qbit_account('wallet'); raise exception 'suspended';exception when insufficient_privilege then null;end;end $$;
+reset role;
+update public.users set status='active',revoked_before=null where id=auth.uid();
+update auth.sessions set not_after=now()-interval '1 second' where user_id=auth.uid();
+update public.user_sessions set revoked_at=null where user_id=auth.uid();
+set local role authenticated;
+do $$ begin begin perform public.qbit_account('me');raise exception 'expired session';exception when insufficient_privilege then null;end;end $$;
 rollback;

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Run from the repo root. No host ports, external SMTP, or hosted credentials.
+set -euo pipefail
+network="qbit-auth-test-$$"
+db="qbit-auth-db-$$"
+mail="qbit-mail-$$"
+auth="qbit-gt-$$"
+docker network create --internal "$network" >/dev/null
+cleanup(){
+  docker rm -fv "$db" "$mail" "$auth" >/dev/null 2>&1 || true
+  docker network rm "$network" >/dev/null
+}
+trap cleanup EXIT
+docker run -d --network "$network" --network-alias qbit-auth-db --name "$db" \
+  -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=qbit postgres:16-alpine >/dev/null
+docker run -d --network "$network" --network-alias qbit-mail --name "$mail" axllent/mailpit:v1.24.1 >/dev/null
+psql_local(){ docker exec -i "$db" psql -h 127.0.0.1 -U postgres -d qbit -v ON_ERROR_STOP=1 "$@"; }
+for attempt in {1..40}; do psql_local -c 'select 1' >/dev/null 2>&1 && break; sleep 1; done
+psql_local -c 'create schema auth; create role authenticated; create role anon; alter database qbit set search_path to auth,public;' >/dev/null
+docker run -d --network "$network" --network-alias qbit-gt --name "$auth" \
+  -e GOTRUE_API_HOST=0.0.0.0 -e GOTRUE_API_PORT=9999 -e API_EXTERNAL_URL=http://qbit-gt:9999 \
+  -e GOTRUE_DB_DRIVER=postgres -e GOTRUE_DB_DATABASE_URL='postgres://postgres@qbit-auth-db:5432/qbit?sslmode=disable' \
+  -e GOTRUE_SITE_URL=http://localhost:3000 -e GOTRUE_JWT_SECRET="$(openssl rand -hex 40)" \
+  -e GOTRUE_JWT_AUD=authenticated -e GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated \
+  -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true -e GOTRUE_SMTP_HOST=qbit-mail -e GOTRUE_SMTP_PORT=1025 \
+  -e GOTRUE_SMTP_ADMIN_EMAIL=dev@example.invalid -e GOTRUE_SMTP_MAX_FREQUENCY=1s \
+  -e GOTRUE_RATE_LIMIT_EMAIL_SENT=40 -e GOTRUE_MAILER_AUTOCONFIRM=false supabase/gotrue:v2.177.0 >/dev/null
+for attempt in {1..40}; do docker logs "$auth" 2>&1 | grep 'GoTrue API started' >/dev/null && break; sleep 1; done
+(echo 'set search_path=public; grant usage on schema auth to authenticated;'; cat supabase/migrations/*.sql) | psql_local >/dev/null
+docker run --rm -i --network "$network" -e NO_PROXY=qbit-gt,qbit-mail -e no_proxy=qbit-gt,qbit-mail \
+  python:3.12-alpine python - <tests/auth_local.py
+test "$(psql_local -Atc 'select count(*) from auth.users')" = 2
+test "$(psql_local -Atc 'select count(*) from public.wallet_provisioning')" = 2
+test "$(psql_local -Atc "select count(*) from public.security_events where kind='password_changed'")" = 1
+echo "Identity, password-change trigger and one wallet per account PASS"
+test "$(psql_local -Atc "select count(*) from auth.sessions s join auth.mfa_factors f on f.id=s.factor_id where s.aal='aal2' and f.status='verified'")" = 1
