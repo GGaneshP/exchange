@@ -120,3 +120,10 @@ Manual dispatch requires the workflow to exist on the default branch.
 The Go test verifies two acquisitions of one TLS session. The gateway must
 also return healthy and ready with Redis. No migrations, fixtures or financial
 writes are run. Runner success does not change Codex Cloud TCP policy.
+
+The shared pooler uses the [Supabase public root CA](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt).
+The verification workflow checks the published file against a pinned SHA-256
+digest and supplies PGSSLROOTCERT to pgx and the TLS probe. For local password
+mode point PGSSLROOTCERT at the same verified file. Keep verify-full enabled.
+Review any CA rotation against official Supabase documentation before changing
+the pin.
