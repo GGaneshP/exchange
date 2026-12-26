@@ -1,2 +1,1 @@
-import { AuthPreview } from "../auth-preview";
-export default function Page(){return <AuthPreview kind="register"/>}
+import { Access } from "@qbit/ui"; export default function Page(){return <Access kind="register"/>}

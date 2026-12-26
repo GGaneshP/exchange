@@ -17,7 +17,10 @@ import (
 )
 
 type Probe func(context.Context) error
-type Dependencies struct{ Database, Redis Probe }
+type Dependencies struct {
+	Database, Redis Probe
+	Accounts        http.Handler
+}
 type API struct {
 	deps    Dependencies
 	origins map[string]bool
@@ -92,8 +95,9 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		w.Header().Set("Access-Control-Allow-Origin", origin)
-		w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		w.Header().Set("Access-Control-Allow-Credentials", "true")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Qbit")
 		w.Header().Set("Access-Control-Expose-Headers", "X-Request-ID")
 	}
 	if !a.allow(r.RemoteAddr) {
@@ -104,9 +108,16 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}
-	// No write routes exist; toggling an environment variable cannot create one.
+	if a.deps.Accounts != nil {
+		for _, prefix := range []string{"auth/", "profile", "security/", "admin/", "kyc/", "wallet/provisioning-status"} {
+			if strings.HasPrefix(r.URL.Path, "/api/v1/"+prefix) {
+				a.deps.Accounts.ServeHTTP(w, r)
+				return
+			}
+		}
+	}
 	if r.Method != http.MethodGet {
-		w.Header().Set("Allow", "GET, OPTIONS")
+		w.Header().Set("Allow", "GET, POST, PATCH, DELETE, OPTIONS")
 		failure(w, http.StatusMethodNotAllowed, "sandbox_read_only")
 		return
 	}

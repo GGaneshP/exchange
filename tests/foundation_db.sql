@@ -11,8 +11,8 @@ begin
   raise exception 'allowed live flag';
  exception when check_violation then null;
  end;
- if (select count(*) from pg_tables where schemaname='public' and rowsecurity) <> 16 then
-  raise exception 'expected RLS on all 16 foundation tables'; end if;
+ if (select count(*) from pg_tables where schemaname='public' and rowsecurity) <> 21 then
+  raise exception 'expected RLS on all 21 foundation tables'; end if;
  if not exists (select 1 from pg_roles where rolname='qbit_health' and rolcanlogin
   and not rolsuper and not rolbypassrls and rolconnlimit=5
   and has_database_privilege(rolname,current_database(),'CONNECT')) then
@@ -24,13 +24,11 @@ begin
   raise exception 'unexpected application privileges'; end if;
 end $$;
 insert into auth.users(id) values ('aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa'),('bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb');
-insert into public.users(id) select id from auth.users where id in ('aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb');
-insert into public.user_profiles(user_id,display_name) values ('aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa','A'),('bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb','B');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',true);
 do $$
 begin
- if (select count(*) from public.user_profiles) <> 1 then raise exception 'identity isolation failed'; end if;
+ begin perform * from public.user_profiles; raise exception 'direct profile access granted'; exception when insufficient_privilege then null; end;
  if (select count(*) from public.instruments) <> 9 then raise exception 'missing catalog'; end if;
  begin
   update public.user_profiles set display_name='forbidden';

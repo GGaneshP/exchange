@@ -19,7 +19,7 @@ try {
   await page.getByRole("button",{name:"Switch to light theme"}).click();
   assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
   await page.goto(website+"/login");
-  assert.equal(await page.getByLabel("Email address").isDisabled(),true);
+  assert.equal(await page.getByLabel("Email address").isEnabled(),true);
   await page.goto(trading,{waitUntil:"networkidle"});
   await page.locator("canvas").first().waitFor();
   await page.getByRole("button",{name:/GOLD Gold/}).click();
@@ -30,7 +30,7 @@ try {
     assert.ok(new URL(page.url()).pathname==="/login");
     await page.getByRole("heading",{name:"Administrator access"}).waitFor();
   }
-  assert.equal(await page.getByRole("button",{name:"Access disabled"}).isDisabled(),true);
+  assert.equal(await page.getByRole("button",{name:"Sign in",exact:true}).isEnabled(),true);
   await page.setViewportSize({width:390,height:844});
   await page.goto(website,{waitUntil:"networkidle"});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

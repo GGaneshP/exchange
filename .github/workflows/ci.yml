@@ -1,4 +1,4 @@
-name: Phase 1 checks
+name: Development sandbox checks
 on:
   push:
     branches: [main]
@@ -39,7 +39,7 @@ jobs:
           python-version: '3.12'
       - run: python3 scripts/check_sandbox.py && python3 scripts/check_secrets.py && python3 -m unittest discover -s tests -v
       - run: |
-          psql -h localhost -U postgres -d qbit -v ON_ERROR_STOP=1 -f infrastructure/docker/local-auth-bootstrap.sql -f supabase/migrations/20261226065529_phase01_foundation.sql -f supabase/migrations/20261226065754_phase01_health_role.sql -f tests/foundation_db.sql
+          psql -h localhost -U postgres -d qbit -v ON_ERROR_STOP=1 -f infrastructure/docker/local-auth-bootstrap.sql -f supabase/migrations/20261226065529_phase01_foundation.sql -f supabase/migrations/20261226065754_phase01_health_role.sql -f supabase/migrations/*_phase02_accounts.sql -f tests/foundation_db.sql -f tests/accounts.sql
       - run: go test -race ./... && go vet ./... && go build -o /tmp/qbit-api ./cmd/server
         working-directory: services/api-gateway
       - name: Readiness and fail-closed smoke test

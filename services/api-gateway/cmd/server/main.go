@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/GGaneshP/exchange/services/api-gateway/internal/account"
 	"github.com/GGaneshP/exchange/services/api-gateway/internal/config"
 	"github.com/GGaneshP/exchange/services/api-gateway/internal/httpapi"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -25,6 +26,7 @@ func main() {
 	}
 	ctx := context.Background()
 	var deps httpapi.Dependencies
+	deps.Accounts = account.FromEnv()
 	if cfg.Pool != nil {
 		pool, err := pgxpool.NewWithConfig(ctx, cfg.Pool)
 		if err != nil {
