@@ -17,9 +17,11 @@
 - [x] Verify Android debug APK on GitHub Actions at dd03c55.
 - [x] Build unsigned iOS debug application on GitHub macOS runner at 232ae87.
 
+- [x] Confirm both runtime bindings and verify migration history without changes.
+
 ## Verification still open
 
-- [ ] Bind DB_PASSWORD and SUPABASE_PROJECT_REF, restore TCP access and check the gateway
+- [ ] Restore TCP access to the session pooler on 5432 and check the gateway
   against the hosted development database over verified TLS. See DATABASE.md.
 
 Phase 2 requires verified Phase 1 and explicit authorization. Keep Binance and

@@ -1,5 +1,31 @@
 # Phase 1 verification in Codex Cloud
 
+## Hosted verification at 60d2fd6 — BLOCKED
+
+[CI run 51917663274](https://github.com/GGaneshP/exchange/actions/runs/51917663274)
+passed backend-db, web, Compose, Android and iOS. CI uses isolated dependencies.
+The hosted check remains separate.
+
+- **PASS** Supabase MCP returned migration versions 20261226065529 and
+  20261226065754. Read-only queries confirmed RLS on 16 of 16 public tables,
+  zero tables writable by client roles, nine synthetic instruments, 12 disabled
+  flags, zero enabled flags and zero admins. The health role has CONNECT,
+  a five-session limit, a read-only default, no RLS bypass and no public table
+  SELECT or DML privileges. No migration was applied.
+- **PASS** Sandbox and tracked-file preflights and four Python tests.
+- **PASS** Go 1.26.12 gateway build and Redis 8.0.2 PONG. The gateway returned
+  HTTP 200 for /health, status, public config and instruments. Status reported
+  synthetic sandbox mode and trading execution disabled. POST requests to
+  orders, deposits and withdrawals each returned 405.
+- **FAIL** Hosted /ready returned HTTP 503 with Redis ok and database unavailable.
+  TestDatabasePoolReuse failed at the first acquisition.
+- **BLOCKED** Both bindings are present. TCP 5432 returned ECONNREFUSED (111)
+  in both sandboxed and unrestricted probes. Certificate verification,
+  authentication, read-only session state and connection reuse remain untested
+  on the hosted path. See DATABASE.md for the retry procedure.
+
+## Foundation checks and earlier evidence
+
 Continuation from 7c2f75a on 2026-12-26. See [PR 1](https://github.com/GGaneshP/exchange/pull/1/checks)
 for the latest commit checks. Results below supersede the original report.
 
@@ -8,7 +34,7 @@ for the latest commit checks. Results below supersede the original report.
 | Go 1.26.12 | PASS | Race tests, vet, build, readiness with local restricted PostgreSQL role and Redis. POST orders, deposits and withdrawals returned 405. |
 | Supabase MCP | PASS | Inspected empty development schema and history. Applied 20261226065529 and 20261226065754. Verified 16 RLS tables, no client writes, 9 synthetic instruments, 12 disabled flags, zero administrators and restricted health role. A read-only transaction as anon confirmed nine synthetic rows, no user reads and no catalog updates. |
 | Session pool configuration | PASS locally | Raw password handling, certificate and hostname verification settings, five-connection cap and conflicting settings tested. Two local acquisitions reused one read-only connection. |
-| Hosted gateway connection | BLOCKED | No DB_PASSWORD binding. DNS resolved, but TCP port 5432 returned ECONNREFUSED (111) both inside and outside the command sandbox. TLS, authentication and hosted pool reuse remain unverified. Both migrations confirmed through MCP without reapplication. |
+| Hosted gateway connection | BLOCKED | Both runtime variables present at 60d2fd6. DNS resolved, but TCP port 5432 returned ECONNREFUSED (111) both inside and outside the command sandbox. TLS, authentication and hosted pool reuse remain unverified. Both migrations confirmed through MCP without reapplication. |
 | PostgreSQL 16.16 and Redis 8.2.13 | PASS | Fresh Docker initialization, rolled-back SQL tests and gateway readiness. |
 | Node 24.22.3 and pnpm 11.25.0 | PASS | Frozen install, all Next production builds, typechecks and browser suite on native and containerized apps. |
 | Docker 29.9.2 and Compose 2.40.3 | PASS | All six services passed together in CI. Rootless Cloud required temporary build proxy and CA settings. Local HTTP probes now bypass the proxy for loopback only. Disk limits required sequential web container recreation. |

@@ -89,3 +89,13 @@ Limit this credential to development verification and remove its binding after
 testing. For ongoing health checks use the restricted qbit_health role through
 the existing DATABASE_URL mode with sslmode=verify-full, the same project
 reference and DB_PASSWORD unset. Never apply the local auth stub to Supabase.
+
+### Diagnosing a refused connection
+
+At implementation commit `60d2fd6`, both runtime variables were present.
+The configured host resolved but refused TCP 5432 inside and outside the
+command sandbox. This happens before the TLS handshake and password exchange.
+Check the Cloud network's outbound PostgreSQL policy and the project's
+approved source addresses. Retest from an authorized route with verify-full.
+Require the reuse test to pass and /ready to return HTTP 200 with both
+dependencies healthy. Migration history is current. No SQL replay is needed.
