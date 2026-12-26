@@ -10,7 +10,7 @@
 - **apps/admin:** independent Next.js app. A server proxy and protected route
   layout deny administrative access; an inert login and eight protected layouts.
 - **apps/mobile:** Flutter/Dart source, navigation, themes, sandbox layouts and
-  read-only health client. Native runners/SDK checks pending.
+  read-only health client. Native runners included. See TEST_REPORT.md for build status.
 - **services/api-gateway:** Go HTTP API, request IDs, JSON logging, bounded
   per-address rate limit, explicit CORS, config guard, pgx pool and Redis client.
   Read-only mock provider interface. Liveness is independent of dependencies;

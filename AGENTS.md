@@ -1,4 +1,6 @@
 # Qbit Exchange — repository instructions
+Continue development exclusively in Codex Cloud.
+
 
 Read `docs/MASTER_PROMPT.md`, `docs/PHASE_01.md`, `PROJECT_STATUS.md` and
 `TASKS.md` before changing anything. The Master Prompt is authoritative.

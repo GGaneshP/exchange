@@ -1,3 +1,26 @@
+# Phase 1 verification in Codex Cloud
+
+Continuation from 7c2f75a on 2026-12-26. See [PR 1](https://github.com/GGaneshP/exchange/pull/1/checks)
+for the latest commit checks. Results below supersede the original report.
+
+| Check | Outcome | Evidence |
+|---|---|---|
+| Go 1.26.12 | PASS | Race tests, vet, build, readiness with local restricted PostgreSQL role and Redis. POST orders, deposits and withdrawals returned 405. |
+| Supabase MCP | PASS | Inspected empty development schema and history. Applied 20261226065529 and 20261226065754. Verified 16 RLS tables, no client writes, 9 synthetic instruments, 12 disabled flags, zero administrators and restricted health role. |
+| Hosted gateway connection | BLOCKED | No backend pooler secret bound. Validation unit tests passed. Live session pooler, password and TLS handshake still need a runtime check. |
+| PostgreSQL 16.16 and Redis 8.2.13 | PASS | Fresh Docker initialization, rolled-back SQL tests and gateway readiness. |
+| Node 24.22.3 and pnpm 11.25.0 | PASS | Frozen install, all Next production builds, typechecks and browser suite on native and containerized apps. |
+| Docker 29.9.2 and Compose 2.40.3 | PASS | All six services passed together in CI. Rootless Cloud required temporary build proxy and CA settings. Local HTTP probes now bypass the proxy for loopback only. Disk limits required sequential web container recreation. |
+| Flutter 3.50.4 and Dart 3.14.4 | PASS | SDK checksum verified, native runners and lockfile generated. Analyzer clean and widget test verified inactive trading and money movement controls. |
+| Android and iOS builds | BLOCKED locally | Linux lacks Android SDK and Xcode. See PR checks for hosted debug APK and unsigned iOS build evidence. |
+| Python 3.12.14 and workflow | PASS | Four unit tests, sandbox preflight, tracked secret scan and actionlint 1.7.7. |
+| GitHub Actions | Partial | [Run 51912910324](https://github.com/GGaneshP/exchange/actions/runs/51912910324) passed backend-db, web and compose. See PR for subsequent jobs. |
+
+No public deployment or Phase 2 work. Git 2.56.1. Rust is reserved for Phase 5.
+The Supabase integration used MCP. No standalone CLI is required for these checks.
+
+## Historical report from the initial foundation
+
 # Phase 1 verification report
 
 **Date:** 2026-12-26. **Environment:** Linux x86-64, isolated development workspace.

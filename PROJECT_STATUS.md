@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-26 (Asia/Kolkata)
 
-**Repository:** https://github.com/GGaneshP/exchange · branch main · public
+**Repository:** https://github.com/GGaneshP/exchange · branch codex/phase1-verification (base main) · public
 (visibility unchanged; recommend private, approval required).
 
 The exact checked-out checkpoint ID is obtained with `git rev-parse HEAD`;
@@ -13,16 +13,17 @@ advance to Phase 2 automatically.
 |---|---|---|
 | Repo and monorepo | PASS | Existing repo preserved, workspace opened, no new repository |
 | Go API | PASS | Compiled, unit tests and real dependency readiness; no write routes |
-| PostgreSQL local | PASS | Clean PostgreSQL 16.2 initial migration and RLS/constraints test |
-| Supabase cloud MCP | BLOCKED | Account connector not authorized; project discovery/pooler/cloud apply pending |
-| Redis | PASS | Native Redis 8.2.3 PING and API readiness |
+| PostgreSQL local | PASS | Clean PostgreSQL 16.16 migrations and RLS/constraints test |
+| Supabase cloud MCP | PASS | QbitExchange discovered, two migrations applied, RLS and restricted grants verified |
+| Hosted Go pool | BLOCKED | Session pooler secret binding and runtime TLS check outstanding |
+| Redis | PASS | Redis 8.2.13 PING and API readiness |
 | Website | PASS | Production Next build, browser interaction and HTTP route checks |
 | Trading website | PASS | Production Next build and HTTP route checks, synthetic layout only |
 | Admin | PASS | Production Next build, protected routes redirect; no default auth |
-| Mobile | BLOCKED | Dart source parsed/formatted; Flutter SDK/native runners/analyze/APK/iOS validation pending |
+| Mobile | Partial | Flutter analysis and widget tests passed. Native builds tracked on PR 1 |
 | Docker Compose syntax | PASS | Compose CLI config validation |
-| Docker runtime | BLOCKED | Daemon access unavailable |
-| CI | BLOCKED | Workflow authored and actionlint checked; remote jobs must be verified after publishing |
+| Docker runtime | PASS | All services and SQL assertions passed in GitHub Actions run 51912910324 |
+| CI | Partial | Backend, web and Compose passed. See PR 1 for current native build results |
 | Real-money operations | PASS (disabled) | startup flags, no writes, DB constraints, disabled UI |
 | Phase 2 readiness | BLOCKED | Phase 1 must close its remaining checks; user authorization required |
 

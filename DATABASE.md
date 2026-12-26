@@ -1,13 +1,15 @@
 # Database foundation
 
 Primary cloud target: Supabase PostgreSQL, development project named
-`QbitExchange`. **Cloud authorization, project discovery, pooling and migration
-application remain blocked:** no Supabase MCP connection is currently active.
-Never create a project or apply to another project without approval.
+`QbitExchange`. The existing project was inspected through Supabase MCP before applying both
+migrations. Its public schema and migration history were empty. The foundation
+filename now matches the version assigned by Supabase. For an existing local
+installation of the old 20261226000100 schema, skip the identical foundation
+SQL. Use a separate clean Compose project for a fresh verification.
 
 ## Versioned schema
 
-`supabase/migrations/20261226000100_phase01_foundation.sql` creates these 16
+`supabase/migrations/20261226065529_phase01_foundation.sql` creates these 16
 tables: users, user_profiles, user_sessions, email_verification_tokens,
 password_reset_tokens, roles, permissions, role_permissions, user_roles,
 admin_users, system_settings, audit_logs, market_segments, instruments,
@@ -42,7 +44,8 @@ authentication and must never be applied to Supabase. Test:
 
 ```sh
 psql -v ON_ERROR_STOP=1 -f infrastructure/docker/local-auth-bootstrap.sql
-psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261226000100_phase01_foundation.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261226065529_phase01_foundation.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261226065754_phase01_health_role.sql
 psql -v ON_ERROR_STOP=1 -f tests/foundation_db.sql
 ```
 
@@ -51,16 +54,21 @@ Run on a clean disposable database, not an existing project. The test data
 is rolled back. The health service role only needs a connection and no table
 mutations. Compose uses a separate health password.
 
-## Cloud connection checkpoint
+## Codex Cloud connection
 
-1. Connect Supabase MCP through account authorization; do not paste tokens.
-2. Discover existing development projects and reuse QbitExchange if present.
-3. If absent, stop for approval before creating a free development project;
-   prefer an India region if available.
-4. Verify the exact project scope, PostgreSQL connectivity, migration history,
-   least-privilege roles and secure pooler settings.
-5. Apply reviewed migration only to that authorized development project and
-   verify RLS, table catalog and flags. Keep all database URLs/passwords private.
-6. Use TLS hostname validation for remote PostgreSQL (sslmode=verify-full with
-   trusted CA), TLS Redis where remote, and max five API pool connections at
-   this stage. Never substitute a service-role key in a browser.
+Both migrations are recorded in QbitExchange. The health role migration grants
+CONNECT, limits sessions to five and defaults transactions to read only. It
+sets no password. MCP verified no table access or RLS bypass for this role.
+MCP runs as a management connection and cannot stand in for the Go pool.
+
+1. Set a unique password for qbit_health through a secure database administration
+   channel. Store the resulting session pooler URI as a backend-only DATABASE_URL
+   secret in Codex Cloud. Never use a project owner password or service key.
+2. Set SUPABASE_PROJECT_REF to the exact development project reference. Use
+   the dashboard's session pooler host, port 5432, database postgres, username
+   qbit_health.<project-ref>, URL-encoded password and sslmode=verify-full.
+   Point sslrootcert at a trusted CA file if required. No additional URL options
+   are accepted. Keep REDIS_URL local or use rediss for remote Redis.
+3. Run the gateway directly with these bindings and check GET /ready for both
+   dependencies. Compose deliberately uses its isolated local database. Never
+   send the local auth bootstrap or SQL test fixtures to a hosted project.

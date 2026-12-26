@@ -1,29 +1,25 @@
 # Phase 1 tasks
 
-## Delivered and verified locally
+## Completed
 
-- [x] Preserve and use existing GitHub repository, establish monorepo.
-- [x] Versioned PostgreSQL foundation migration; nine instruments, RLS tests.
-- [x] Go API, local PostgreSQL/Redis readiness, fail-closed env and access tests.
-- [x] Public site and trading preview (light/dark themes, chart and disabled orders).
-- [x] Locked admin login and protected module layouts.
-- [x] Flutter Dart source and test scaffold (not build-verified).
-- [x] Dockerfiles, Compose file, local setup, persistent volumes and health checks.
-- [x] Environment example, secret preflight, CI workflow and project documentation.
+- [x] Review main, all three original commits, repository layout and Phase 1 brief.
+- [x] Preserve all existing applications and the Go read-only gateway.
+- [x] Verify clean PostgreSQL migrations, client privileges, role limits, RLS and denied writes.
+- [x] Inspect QbitExchange via Supabase MCP, apply both migrations and confirm cloud catalog and privileges.
+- [x] Validate project-scoped session pooler settings and reject unsafe overrides.
+- [x] Verify PostgreSQL and Redis readiness, API tests and financial operation locks.
+- [x] Build and typecheck all three Next applications and verify browser interactions and admin redirects.
+- [x] Generate Flutter Android and iOS runners and dependency lockfile.
+- [x] Run sandbox, tracked-secret and workflow validation.
+- [x] Recommend private visibility. No repository settings changed.
 
-## Blocked / checkpoint action
+## Verification still open
 
-- [ ] User connects official Supabase integration. Discover QbitExchange; obtain
-  approval if new free project required. No changes to unrelated projects.
-- [ ] Validate authorized cloud PostgreSQL connectivity, TLS, pooling,
-  least-privilege role and migration history; apply and verify migration.
-- [ ] Generate platform runners and lockfile using Flutter SDK, run analyze,
-  widget tests and Android build. iOS only on macOS/Xcode.
-- [ ] Run Compose build/up with Docker daemon access; confirm all health checks.
-- [ ] Verify GitHub Actions remote runs after commit.
-- [ ] Review public repository visibility with user; never change it unilaterally.
-- [ ] Obtain explicit approval to close Phase 1 and start Phase 2.
+- [ ] Bind the restricted pooler credential via Codex Cloud secrets and check the gateway
+  against the hosted development database over verified TLS. See DATABASE.md.
+- [x] Verify full Compose health, SQL and web and backend CI jobs.
+- [ ] Verify Android APK and final CI status on PR 1.
+- [ ] Validate iOS on macOS with Xcode when available.
 
-No API/provider/payment keys needed for Phase 1 synthetic development. No
-credentials should be pasted into chat, committed or printed; connect accounts
-through authorized integration workflows.
+Phase 2 requires verified Phase 1 and explicit authorization. Keep Binance and
+Upstox synthetic. No provider credentials or payment services are required.
