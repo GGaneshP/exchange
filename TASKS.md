@@ -4,7 +4,8 @@
 - [x] Apply and inspect the tested accounts migration in the authorized project.
 - [x] Add gateway sessions, website, staff routes, mobile integration, synthetic KYC and demo wallet state.
 - [x] Exercise local Supabase Auth and isolated mail, database controls and security regressions.
-- [ ] Verify the real gateway against a hosted test identity, including email change, refresh rotation and revocation. Validate expired links with the actual provider.
+- [x] Confirm hosted Google login, verified profile, session and wallet. Test expiry, refresh and device revocation on isolated Auth.
+- [ ] Verify hosted email change, refresh rotation and revocation with a dedicated test identity.
 - [ ] Approve mail delivery, connect event delivery, verify branded messages and Google linking. Install and test app associations with approved signing identities.
 - [ ] Provision reviewed test staff and run end-to-end role checks. Complete security and legal review before collecting any personal data.
 - [ ] Confirm removal of temporary verification secrets. Obtain explicit approval before Phase 3.

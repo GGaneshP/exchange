@@ -11,9 +11,12 @@ The Phase 1 results below are historical. [Draft PR #2](https://github.com/GGane
 | PostgreSQL with local Auth fixtures | Session expiry and revocation, restriction checks for suspended accounts, cross-user isolation, metadata escalation denial, MFA gate, KYC review, profile and settings, wallet uniqueness and audit | PASS |
 | Next.js and Chromium | Three builds and typechecks, browser smoke including simulated login and inert markup, locked orders and unauthorized staff redirects | PASS |
 | Flutter local | Analyzer and widget regression test for sandbox navigation and disabled operations | PASS |
-| Hosted account lifecycle | No live synthetic test inbox or reviewed administrator identity used. No hosted sign-in or recovery claimed | BLOCKED |
-| Google and application links | Google disabled in project settings. Approved HTTPS association host and signing identities pending | BLOCKED |
-| Event delivery | Templates and event records exist. Consumer, SMTP approval and actual notifications pending | BLOCKED |
+| Hosted Google login | Verified Google identity and matching live Auth and application sessions, profile and demo wallet | PASS |
+| Hosted staff | No enabled staff or enrolled authenticator. No customer permissions changed | BLOCKED |
+| Local role checks | tests/account_roles.sql runs 42 authorization cases on a disposable database | PASS |
+| Flutter callback validation and session storage | Approved and malformed URL fixtures, session restoration and PKCE key removal using mock storage | PASS |
+| Android and iOS device tests | Approved HTTPS association host, signing identities and mobile test devices pending | BLOCKED |
+| Event delivery | Templates and event records exist. Consumer, SMTP approval and actual notifications pending | DEFERRED |
 
 Reproduce local provider tests with bash scripts/test_auth_local.sh. The gateway tests use a mock HTTP provider separately from the local Auth container. The browser smoke test mocks account responses. These do not establish complete end-to-end hosted user authentication. Temporary repository Actions secret management returned HTTP 403. Follow docs/SUPABASE_AUTH_SETUP.md for cleanup. Phase 3 remains blocked.
 

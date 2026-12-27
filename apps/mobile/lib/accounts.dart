@@ -16,6 +16,39 @@ final configured = project.startsWith('https://') &&
     apiRoot.startsWith('https://');
 GoTrueClient get auth => Supabase.instance.client.auth;
 
+// Only accept the configured HTTPS origin and one purpose-specific credential.
+bool validAccountLink(Uri uri) {
+  if (uri.scheme != 'https' ||
+      uri.host != linkHost ||
+      uri.port != 443 ||
+      uri.userInfo.isNotEmpty) {
+    return false;
+  }
+  try {
+    if (uri.path == '/auth/callback') {
+      final codes = uri.queryParametersAll['code'];
+      return uri.fragment.isEmpty &&
+          !uri.queryParameters.containsKey('error') &&
+          codes != null &&
+          codes.length == 1 &&
+          codes.single.trim().isNotEmpty;
+    }
+    const types = {'/verify-email': 'signup', '/reset-password': 'recovery'};
+    if (!types.containsKey(uri.path) || uri.hasQuery) return false;
+    final fields = Uri(query: uri.fragment).queryParametersAll;
+    final hashes = fields['token_hash'];
+    final kinds = fields['type'];
+    return hashes != null &&
+        hashes.length == 1 &&
+        hashes.single.isNotEmpty &&
+        kinds != null &&
+        kinds.length == 1 &&
+        kinds.single == types[uri.path];
+  } on FormatException {
+    return false;
+  }
+}
+
 class Vault extends LocalStorage implements GotrueAsyncStorage {
   const Vault();
   static const store = FlutterSecureStorage();
@@ -102,14 +135,7 @@ class _EntryState extends State<AccountEntry> {
 
   void open(Uri? uri) {
     if (!mounted) return;
-    if (uri != null &&
-        (last == uri ||
-            uri.scheme != 'https' ||
-            uri.host != linkHost ||
-            !['/auth/callback', '/verify-email', '/reset-password']
-                .contains(uri.path))) {
-      return;
-    }
+    if (uri != null && (last == uri || !validAccountLink(uri))) return;
     last = uri;
     Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute<void>(
