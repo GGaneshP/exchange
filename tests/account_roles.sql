@@ -1,6 +1,13 @@
 -- Disposable bootstrap DB only. Run after foundation and accounts migrations.
 \set ON_ERROR_STOP on
 begin;
+do $$ begin
+ if (select prosecdef from pg_proc where oid='public.qbit_account(text,jsonb)'::regprocedure)
+ or has_schema_privilege('authenticated','qbit_private','usage')
+ or has_function_privilege('anon','public.qbit_account(text,jsonb)','execute') then
+  raise exception 'unsafe account RPC boundary';
+ end if;
+end $$;
 insert into auth.users(id,email_confirmed_at) values
  ('10000000-0000-4000-8000-000000000001',now()),
  ('10000000-0000-4000-8000-000000000002',now());

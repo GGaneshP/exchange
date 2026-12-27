@@ -4,6 +4,9 @@ The Phase 1 results below are historical. [Draft PR #2](https://github.com/GGane
 
 | Scope | Evidence | Result |
 |---|---|---|
+| Hosted account RPC boundary | Migration 20261227062542 applied. Invoker entry point, anonymous execution denied, authenticated private schema usage denied. Security Advisor cleared the executable definer warning. | PASS |
+| Leaked password protection | Security Advisor still reports this warning. [Supabase requires Pro or higher](https://supabase.com/docs/guides/auth/password-security). Project remains on Free. | BLOCKED |
+| Hosted session rotation and targeted revocation | Dedicated account sign-in required. Local provider results appear separately below. | PENDING |
 | Development Supabase | Migration 20261226122012 listed, trigger enabled, 21 RLS tables, anonymous execute denied, zero seeded admins | PASS |
 | Hosted Auth discovery | Settings and ES256 JWKS 200, email confirmation required, anonymous RPC 401 | PASS |
 | Local Auth server with Mailpit | Synthetic registration, duplicate identity count, unverified denial, single-use confirmation, password login, wrong password, reset, global logout, replay denial and verified TOTP session | PASS |
