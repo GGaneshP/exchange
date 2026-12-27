@@ -63,3 +63,7 @@ Android requires the SDK. iOS requires macOS and Xcode.
 
 No deployment authorized. QbitExchange has both Phase 1 migrations.
 See DATABASE.md for secure gateway configuration and pool verification.
+
+### Shared private admin preview
+
+When the preview routes admin assets through /staff/_next/ and strips /staff before forwarding them to the admin server, set QBIT_ADMIN_ASSET_PREFIX=/staff for both the admin build and server process. Otherwise the dynamic customer and audit pages may fetch the website bundles and stall on loading. Leave this variable unset for standalone development.

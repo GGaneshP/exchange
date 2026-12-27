@@ -2,7 +2,7 @@
 
 Draft [PR #2](https://github.com/GGaneshP/exchange/pull/2) stacks on the verified Phase 1 branch at 2364dcb. PR #1 was open at branch creation. Development only. The sections below headed Phase 1 are historical.
 
-The hosted migration and Auth discovery were verified. Local provider tests exercise email links, recovery and MFA. Hosted Google sign-in produced matching active Supabase and Qbit sessions, a profile and a demo wallet. SMTP is deferred. Signed-device checks and hosted staff verification remain open. See [tests](TEST_REPORT.md) and [setup](docs/SUPABASE_AUTH_SETUP.md). Phase 3 is blocked. No live trading, options, external routing or payments.
+The hosted migration and Auth discovery were verified. Local provider tests exercise email links, recovery and MFA. Hosted Google sign-in produced matching active Supabase and Qbit sessions, a profile and a demo wallet. SMTP is deferred. Hosted staff MFA and admin.login were verified. Signed-device checks remain open. See [tests](TEST_REPORT.md) and [setup](docs/SUPABASE_AUTH_SETUP.md). Phase 3 is blocked. No live trading, options, external routing or payments.
 
 # Qbit Exchange — Phase 1 checkpoint
 
