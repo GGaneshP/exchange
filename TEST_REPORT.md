@@ -6,7 +6,8 @@ The Phase 1 results below are historical. [Draft PR #2](https://github.com/GGane
 |---|---|---|
 | Hosted account RPC boundary | Migration 20261227062542 applied. Invoker entry point, anonymous execution denied, authenticated private schema usage denied. Security Advisor cleared the executable definer warning. | PASS |
 | Leaked password protection | Security Advisor still reports this warning. [Supabase requires Pro or higher](https://supabase.com/docs/guides/auth/password-security). Project remains on Free. | BLOCKED |
-| Hosted session rotation and targeted revocation | Dedicated account sign-in required. Local provider results appear separately below. | PENDING |
+| Hosted refresh rotation | Normal Chrome retained the same application session after POST /api/v1/auth/refresh. Supabase recorded a refresh, one retired token and one current token. Only counts were inspected. | PASS |
+| Hosted targeted revocation | The operator revoked the Incognito session from normal Chrome. Incognito returned to login on reload. Normal Chrome retained device access. The database confirmed only the targeted session of the tested pair was marked revoked. | PASS |
 | Development Supabase | Migration 20261226122012 listed, trigger enabled, 21 RLS tables, anonymous execute denied, zero seeded admins | PASS |
 | Hosted Auth discovery | Settings and ES256 JWKS 200, email confirmation required, anonymous RPC 401 | PASS |
 | Local Auth server with Mailpit | Synthetic registration, duplicate identity count, unverified denial, single-use confirmation, password login, wrong password, reset, global logout, replay denial and verified TOTP session | PASS |

@@ -7,7 +7,8 @@
 - [x] Confirm hosted Google login, verified profile, session and wallet. Test expiry, refresh and device revocation on isolated Auth.
 - [x] Move the privileged account routine outside the public API and verify hosted privileges and Security Advisor.
 - [ ] Enable leaked password protection when supported by the project plan and verify the advisor again.
-- [ ] Verify hosted email change, refresh rotation and revocation with a dedicated test identity.
+- [x] Verify hosted refresh rotation and targeted session revocation with two browser sessions on the same Google account.
+- [ ] Verify hosted email change with a dedicated test identity when mail testing resumes.
 - [ ] Approve mail delivery, connect event delivery, verify branded messages and Google linking. Install and test app associations with approved signing identities.
 - [x] Verify hosted staff MFA, admin audit entry and customer list. Exercise all seven roles on isolated PostgreSQL.
 - [ ] Complete security and legal review before general customer onboarding.
