@@ -105,6 +105,49 @@ jobs:
         working-directory: apps/mobile
       - run: flutter build apk --debug
         working-directory: apps/mobile
+      - name: Verify and encrypt the sandbox APK for temporary delivery
+        if: github.event_name == 'pull_request' && github.head_ref == 'codex/phase2-accounts'
+        run: |
+          apk=apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify "$apk"
+          sha256sum "$apk"
+          cat > "$RUNNER_TEMP/recipient.pem" <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEITCCAomgAwIBAgIUJzN9kSK4ivegWGzH29pYgvXC3c0wDQYJKoZIhvcNAQEL
+          BQAwIDEeMBwGA1UEAwwVUWJpdC1TYW5kYm94LURlbGl2ZXJ5MB4XDTI2MTIyNzA3
+          Mjc1M1oXDTI2MTIyOTA3Mjc1M1owIDEeMBwGA1UEAwwVUWJpdC1TYW5kYm94LURl
+          bGl2ZXJ5MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAsNB4Frz5JHr2
+          kNq9/zkmb+bVm4uAKEuQjNq+4aHQfCwAZwyQ9/nypsV7DN0yItPlleoqCSfXYDCU
+          1Knn+cSEteinGIkEPSoVmQXc1Ko9vN8gtDgUMjsRngQwhGSzMOu2Qt6Dubtk0ed0
+          7vaav/uf1y9+cZhiZzWFAKtwzmGyCn+hTitTixtGnuSTqd49rWBoMAda8xTVaZ6u
+          qA+CCno8cXcH9Wrff5CsWsq4QJfhJ3gN9vEvtqAP41S50wDF3hB2QMbJOUTU+/aE
+          iK/ySX76z6i5Yl9SHo6T+kQHPgNgxb6iL4tHvoqc5UM88UyWl8RAVTSoSlWNTBs8
+          yhma7lseqmLKfiinSPWbT55joeJrg6m8Xsq+PZgg357qQU2PS8SQ8zA33A8bPXWh
+          gi0LlIpZUWA7PObHQvkU9Ke3nuh05gBznnP2ez0T7nyHegpa3erf/BC/6aa7LZ0V
+          Jos7k0zN6wf7WjeJobI24PeP4dtx1ibEiQK5VJd+L523biSZe5xJAgMBAAGjUzBR
+          MB0GA1UdDgQWBBT/8lNn7YoeQyFFQqIwW9QPIyHVBDAfBgNVHSMEGDAWgBT/8lNn
+          7YoeQyFFQqIwW9QPIyHVBDAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUA
+          A4IBgQBs+bTOw30SznjmHoB23lK6M5FjyzmsiEPcBrc+ohvztr4GE5Z8BVlQwp9a
+          bxXwyRZeRFiGPmhV67K4U35xrse8COPu66Kzexzn2EaWiGZKYe+c/thQezC+VOLF
+          GgIGqpw4T7ftCrSVipFK0kYGQasTrn7HuUzhnt/eObn80JqFAb3JR2uIgwErj2GM
+          EIT9eTA7RdwkWkLA+KobO8Vi3eAipCoirxxAqMQ0iEJDR6IDEy8i/bAOaT4uBkO4
+          AWYPaLuVfzy2Txin5Oucw9miNg+XPqiI58LktH2k4xU4T6lIOxbb+HwjR84sbyHM
+          PGrn+zFBqu/Lb5/W1Nl/v9nnUJcxfBCSRMQ2zmUl4Gdn7VfcK+dJJNgwlVZ2bUEJ
+          6KXFWdOxvzv/OPqGKFojYMMC2zARDja8vuCjVo34iBlErWZE1Hp7MYeQvY40wrBV
+          5DX54b5983/wqOQ062NrWVk3s2qlqWp2EPwrj2VzXnnMIJfObfZWAUdP6M7IM7II
+          sWCR1Ss=
+          -----END CERTIFICATE-----
+          CERT
+          openssl cms -encrypt -binary -aes-256-cbc -in "$apk" -outform DER -out sandbox.cms "$RUNNER_TEMP/recipient.pem"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && github.head_ref == 'codex/phase2-accounts'
+        with:
+          name: encrypted-sandbox
+          path: sandbox.cms
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
   ios:
     runs-on: macos-latest
     steps:
