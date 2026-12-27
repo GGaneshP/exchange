@@ -11,6 +11,7 @@
 - [ ] Verify hosted email change with a dedicated test identity when mail testing resumes.
 - [ ] Approve mail delivery, connect event delivery, verify branded messages and Google linking. Install and test app associations with approved signing identities.
 - [x] Verify hosted staff MFA, admin audit entry and customer list. Exercise all seven roles on isolated PostgreSQL.
+- [x] Run the Phase 2 engineering review, native registration checks and mocked SDK recovery tests.
 - [ ] Complete security and legal review before general customer onboarding.
 - [ ] Confirm removal of temporary verification secrets. Obtain explicit approval before Phase 3.
 

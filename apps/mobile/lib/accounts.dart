@@ -27,8 +27,8 @@ bool validAccountLink(Uri uri) {
   try {
     if (uri.path == '/auth/callback') {
       final codes = uri.queryParametersAll['code'];
-      return uri.fragment.isEmpty &&
-          !uri.queryParameters.containsKey('error') &&
+      return !uri.hasFragment &&
+          uri.queryParametersAll.length == 1 &&
           codes != null &&
           codes.length == 1 &&
           codes.single.trim().isNotEmpty;
@@ -38,9 +38,10 @@ bool validAccountLink(Uri uri) {
     final fields = Uri(query: uri.fragment).queryParametersAll;
     final hashes = fields['token_hash'];
     final kinds = fields['type'];
-    return hashes != null &&
+    return fields.length == 2 &&
+        hashes != null &&
         hashes.length == 1 &&
-        hashes.single.isNotEmpty &&
+        hashes.single.trim().isNotEmpty &&
         kinds != null &&
         kinds.length == 1 &&
         kinds.single == types[uri.path];
@@ -123,11 +124,12 @@ class _EntryState extends State<AccountEntry> {
     super.initState();
     if (!configured) return;
     final app = AppLinks();
-    links = app.uriLinkStream.listen(open);
+    links = app.uriLinkStream.listen(open, onError: (Object _) {});
     app.getInitialLink().then((uri) {
-      if (uri != null) {
+      if (!mounted || last != null) return;
+      if (uri != null && validAccountLink(uri)) {
         open(uri);
-      } else if (auth.currentSession != null && last == null) {
+      } else if (auth.currentSession != null) {
         open(null);
       }
     });

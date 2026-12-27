@@ -21,9 +21,17 @@ The Phase 1 results below are historical. [Draft PR #2](https://github.com/GGane
 | Isolated Auth and PostgREST | Dual-inbox email change, expiry and replay, refresh rotation, second-device revocation after refresh, auditor before and after MFA, one wallet per verified account | PASS |
 | Private gateway | Auth configuration detected, anonymous admin API returned 401, temporary enrollment returned 410 and all six financial and options switches were off | PASS |
 | Local role checks | tests/account_roles.sql runs 42 authorization cases on a disposable database | PASS |
+| Native registration | Android HTTPS filter, backup flag, three paths, iOS entitlement and both Flutter routing flags match the sandbox configuration. This is a static check. | PASS |
+| SDK recovery | Fresh Supabase Auth client recovered a valid session, refreshed an expired fixture and rejected a revoked fixture. HTTP and secure storage were mocked. | PASS |
 | Flutter callback validation and session storage | Approved and malformed URL fixtures, session restoration and PKCE key removal using mock storage | PASS |
 | Android and iOS device tests | Approved HTTPS association host, signing identities and mobile test devices pending | BLOCKED |
 | Event delivery | Templates and event records exist. Consumer, SMTP approval and actual notifications pending | DEFERRED |
+
+### Phase 2 engineering review
+
+Go race tests and vet, six Python checks, Flutter analysis and six Flutter tests passed. The isolated provider suite passed 55 checks. Sandbox and tracked-file secret checks passed. The review covered session cookies, JWT validation, origin checks, authorization, MFA and mobile callback validation. Extra callback credentials and blank token hashes are now rejected. An older initial link cannot supersede a link already handled from the stream.
+
+The hosted security advisor still reports leaked password protection. Neither temporary pooler variable was present in the verification process. This does not verify removal from GitHub or the Codex Personal vault. The Phase 1 verification workflow requires fresh credentials if intentionally rerun. Signed devices, domain ownership, secret removal and independent release review remain open.
 
 Reproduce local provider tests with bash scripts/test_auth_local.sh. The gateway tests use a mock HTTP provider separately from the local Auth container. The browser smoke test mocks account responses. These do not establish complete end-to-end hosted user authentication. Temporary repository Actions secret management returned HTTP 403. Follow docs/SUPABASE_AUTH_SETUP.md for cleanup. Phase 3 remains blocked.
 
