@@ -1,4 +1,4 @@
-// Package httpapi provides a read-only, fail-closed development HTTP API.
+// Package httpapi provides a fail-closed development HTTP API.
 package httpapi
 
 import (
@@ -108,12 +108,14 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}
-	if a.deps.Accounts != nil {
-		for _, prefix := range []string{"auth/", "profile", "security/", "admin/", "kyc/", "wallet/provisioning-status"} {
-			if strings.HasPrefix(r.URL.Path, "/api/v1/"+prefix) {
-				a.deps.Accounts.ServeHTTP(w, r)
+	for _, prefix := range []string{"auth/", "profile", "security/", "admin/", "kyc/", "wallet/provisioning-status"} {
+		if strings.HasPrefix(r.URL.Path, "/api/v1/"+prefix) {
+			if a.deps.Accounts == nil {
+				failure(w, 503, "auth_unconfigured")
 				return
 			}
+			a.deps.Accounts.ServeHTTP(w, r)
+			return
 		}
 	}
 	if r.Method != http.MethodGet {
@@ -138,7 +140,7 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "/api/v1/status":
 		jsonResponse(w, 200, map[string]any{"service": "qbit-api", "phase": 2, "mode": "sandbox", "market_data": "synthetic", "trading_execution": false})
 	case "/api/v1/config/public":
-		jsonResponse(w, 200, map[string]any{"app_name": "Qbit Exchange", "currency": "INR", "timezone": "Asia/Kolkata", "paper_starting_balance": "100000.00", "market_data_mode": "synthetic", "paper_trading_enabled": false, "live_trading_enabled": false, "real_deposits_enabled": false, "real_withdrawals_enabled": false, "external_order_routing_enabled": false, "options_trading_enabled": false, "otp_enabled": false, "authentication_available": false})
+		jsonResponse(w, 200, map[string]any{"app_name": "Qbit Exchange", "currency": "INR", "timezone": "Asia/Kolkata", "paper_starting_balance": "100000.00", "market_data_mode": "synthetic", "paper_trading_enabled": false, "live_trading_enabled": false, "real_deposits_enabled": false, "real_withdrawals_enabled": false, "external_order_routing_enabled": false, "options_trading_enabled": false, "otp_enabled": false, "option_chain_enabled": false, "authentication_available": a.deps.Accounts != nil})
 	case "/api/v1/instruments":
 		var results []market.Instrument
 		for _, provider := range []market.Provider{market.Mock{ProviderName: "binance"}, market.Mock{ProviderName: "upstox"}} {

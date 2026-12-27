@@ -14,6 +14,6 @@ Supabase Auth owns identities, password hashing, link consumption, refresh rotat
 
 ## Verification boundaries
 
-Run scripts/test_auth_local.sh on an isolated Docker host. It creates a private network, PostgreSQL, Supabase Auth, Mailpit and a Python client, exercises synthetic mail, link replay, reset and authenticator enrollment, and removes the containers. The test uses the provider's default mail layout. Go tests independently exercise gateway cookies and JWTs using a mock provider. SQL tests use a disposable local schema. Never run tests/accounts.sql or the bootstrap on a hosted database.
+Run scripts/test_auth_local.sh on an isolated Docker host. It creates a private network, PostgreSQL, Supabase Auth, PostgREST, Mailpit and a Python client, exercises both email-change confirmations, replay, reset, refresh, revocation and authenticator enrollment, and removes the containers. The test uses the provider's default mail layout. Go tests independently exercise gateway cookies and JWTs using a mock provider. SQL tests use a disposable local schema. Never run tests/accounts.sql or the bootstrap on a hosted database.
 
 The public RPC is callable by authenticated clients. Business authorization must remain in PostgreSQL, including on new endpoints. Only existing privileged administrators with verified MFA can review KYC. The sandbox holds a fixture ID and one combined identity/address decision. Security events and immutable audit records retain history. No uploaded identity documents, external provider, ledger postings or payouts exist.

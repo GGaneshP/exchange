@@ -39,3 +39,5 @@ Synthetic instrument sample (not a market quote):
 `paper_starting_balance` is a string preview. Public
 `paper_trading_enabled:false` correctly means execution is not implemented
 even though the example environment records future paper-mode intent.
+
+The public configuration field `authentication_available` indicates that a gateway account handler was configured. Use a real authentication flow to check provider connectivity. The six financial and options flags remain false.

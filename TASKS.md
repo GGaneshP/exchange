@@ -7,7 +7,8 @@
 - [x] Confirm hosted Google login, verified profile, session and wallet. Test expiry, refresh and device revocation on isolated Auth.
 - [ ] Verify hosted email change, refresh rotation and revocation with a dedicated test identity.
 - [ ] Approve mail delivery, connect event delivery, verify branded messages and Google linking. Install and test app associations with approved signing identities.
-- [ ] Provision reviewed test staff and run end-to-end role checks. Complete security and legal review before collecting any personal data.
+- [x] Verify hosted staff MFA, admin audit entry and customer list. Exercise all seven roles on isolated PostgreSQL.
+- [ ] Complete security and legal review before general customer onboarding.
 - [ ] Confirm removal of temporary verification secrets. Obtain explicit approval before Phase 3.
 
 # Phase 1 tasks

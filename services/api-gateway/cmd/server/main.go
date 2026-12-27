@@ -26,7 +26,9 @@ func main() {
 	}
 	ctx := context.Background()
 	var deps httpapi.Dependencies
-	deps.Accounts = account.FromEnv()
+	if accounts := account.FromEnv(); accounts != nil {
+		deps.Accounts = accounts
+	}
 	if cfg.Pool != nil {
 		pool, err := pgxpool.NewWithConfig(ctx, cfg.Pool)
 		if err != nil {

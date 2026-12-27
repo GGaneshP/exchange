@@ -13,7 +13,9 @@ The Phase 1 results below are historical. [Draft PR #2](https://github.com/GGane
 | Flutter local | Analyzer and widget regression test for sandbox navigation and disabled operations | PASS |
 | Hosted Google login | Verified Google identity and matching live Auth and application sessions, profile and demo wallet | PASS |
 | Hosted staff | Verified live AAL2 session, verified TOTP factor, application admin session and matching admin.login audit record | PASS |
-| Shared preview | Browser test with synthetic responses loaded customer and audit rows with the staff asset prefix. Live customer rendering awaits browser confirmation | Local PASS |
+| Shared preview | Browser test with synthetic responses loaded customer and audit rows with the staff asset prefix. The operator confirmed the live customer list after refresh | PASS |
+| Isolated Auth and PostgREST | Dual-inbox email change, expiry and replay, refresh rotation, second-device revocation after refresh, auditor before and after MFA, one wallet per verified account | PASS |
+| Private gateway | Auth configuration detected, anonymous admin API returned 401, temporary enrollment returned 410 and all six financial and options switches were off | PASS |
 | Local role checks | tests/account_roles.sql runs 42 authorization cases on a disposable database | PASS |
 | Flutter callback validation and session storage | Approved and malformed URL fixtures, session restoration and PKCE key removal using mock storage | PASS |
 | Android and iOS device tests | Approved HTTPS association host, signing identities and mobile test devices pending | BLOCKED |

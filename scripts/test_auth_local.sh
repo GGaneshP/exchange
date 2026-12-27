@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Run from the repo root. No host ports, external SMTP, or hosted credentials.
 set -euo pipefail
+secret=$(openssl rand -hex 40)
 network="qbit-auth-test-$$"
 db="qbit-auth-db-$$"
 mail="qbit-mail-$$"
 auth="qbit-gt-$$"
 docker network create --internal "$network" >/dev/null
 cleanup(){
-  docker rm -fv "$db" "$mail" "$auth" >/dev/null 2>&1 || true
+  docker rm -fv "rest-$$" "$db" "$mail" "$auth" >/dev/null 2>&1 || true
   docker network rm "$network" >/dev/null
 }
 trap cleanup EXIT
@@ -20,16 +21,30 @@ psql_local -c 'create schema auth; create role authenticated; create role anon; 
 docker run -d --network "$network" --network-alias qbit-gt --name "$auth" \
   -e GOTRUE_API_HOST=0.0.0.0 -e GOTRUE_API_PORT=9999 -e API_EXTERNAL_URL=http://qbit-gt:9999 \
   -e GOTRUE_DB_DRIVER=postgres -e GOTRUE_DB_DATABASE_URL='postgres://postgres@qbit-auth-db:5432/qbit?sslmode=disable' \
-  -e GOTRUE_SITE_URL=http://localhost:3000 -e GOTRUE_JWT_SECRET="$(openssl rand -hex 40)" \
+  -e GOTRUE_SITE_URL=http://localhost:3000 -e GOTRUE_JWT_SECRET="$secret" \
   -e GOTRUE_JWT_AUD=authenticated -e GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated \
-  -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true -e GOTRUE_SMTP_HOST=qbit-mail -e GOTRUE_SMTP_PORT=1025 \
+  -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true -e GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED=true -e GOTRUE_SMTP_HOST=qbit-mail -e GOTRUE_SMTP_PORT=1025 \
   -e GOTRUE_SMTP_ADMIN_EMAIL=dev@example.invalid -e GOTRUE_SMTP_MAX_FREQUENCY=1s \
-  -e GOTRUE_RATE_LIMIT_EMAIL_SENT=40 -e GOTRUE_MAILER_AUTOCONFIRM=false supabase/gotrue:v2.177.0 >/dev/null
+  -e GOTRUE_MAILER_OTP_EXP=10 -e GOTRUE_RATE_LIMIT_EMAIL_SENT=40 -e GOTRUE_MAILER_AUTOCONFIRM=false supabase/gotrue:v2.177.0 >/dev/null
 for attempt in {1..40}; do docker logs "$auth" 2>&1 | grep 'GoTrue API started' >/dev/null && break; sleep 1; done
 (echo 'set search_path=public; grant usage on schema auth to authenticated;'; cat supabase/migrations/*.sql) | psql_local >/dev/null
-docker run --rm -i --network "$network" -e NO_PROXY=qbit-gt,qbit-mail -e no_proxy=qbit-gt,qbit-mail \
+# Disposable, network-isolated test database only. No fixture role in real migrations.
+psql_local >/dev/null <<'SQL'
+create function public.local_test_staff() returns trigger language plpgsql as $$
+begin
+ if (select count(*) from public.users)=2 then
+  insert into public.admin_users(user_id,enabled) values(new.id,true);
+  insert into public.user_roles(user_id,role_id) select new.id,id from public.roles where code='auditor';
+ end if;
+ return new;
+end $$;
+create trigger local_test after insert on public.users for each row execute function public.local_test_staff();
+SQL
+docker run -d --network "$network" --network-alias rest --name "rest-$$" -e PGRST_DB_URI=postgres://postgres@qbit-auth-db:5432/qbit -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET="$secret" postgrest/postgrest:v12.2.12 >/dev/null
+sleep 3
+docker run --rm -i --network "$network" -e NO_PROXY=qbit-gt,qbit-mail,rest -e no_proxy=qbit-gt,qbit-mail,rest \
   python:3.12-alpine python - <tests/auth_local.py
-test "$(psql_local -Atc 'select count(*) from auth.users')" = 2
+test "$(psql_local -Atc 'select count(*) from auth.users where email_confirmed_at is not null')" = 2
 test "$(psql_local -Atc 'select count(*) from public.wallet_provisioning')" = 2
 test "$(psql_local -Atc "select count(*) from public.security_events where kind='password_changed'")" = 1
 echo "Identity, password-change trigger and one wallet per account PASS"
