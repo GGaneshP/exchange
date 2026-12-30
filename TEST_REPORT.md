@@ -21,6 +21,8 @@ The Phase 1 results below are historical. [Draft PR #2](https://github.com/GGane
 | Isolated Auth and PostgREST | Dual-inbox email change, expiry and replay, refresh rotation, second-device revocation after refresh, auditor before and after MFA, one wallet per verified account | PASS |
 | Private gateway | Auth configuration detected, anonymous admin API returned 401, temporary enrollment returned 410 and all six financial and options switches were off | PASS |
 | Local role checks | tests/account_roles.sql runs 42 authorization cases on a disposable database | PASS |
+| Android account sandbox | Login, registration, recovery navigation and form validation passed in Flutter. Synthetic mobile callback accepted and duplicate parameters rejected. Hosted email delivery and on-phone Google sign-in are unverified. | PARTIAL |
+| Android API 35 emulator | [Run 52697343426](https://github.com/GGaneshP/exchange/actions/runs/52697343426) restored a synthetic SDK session after force-stop, cleared secure storage and handled package-targeted cold and warm links. | PASS |
 | Native registration | Android HTTPS filter, backup flag, three paths, iOS entitlement and both Flutter routing flags match the sandbox configuration. This is a static check. | PASS |
 | SDK recovery | Fresh Supabase Auth client recovered a valid session, refreshed an expired fixture and rejected a revoked fixture. HTTP and secure storage were mocked. | PASS |
 | Flutter callback validation and session storage | Approved and malformed URL fixtures, session restoration and PKCE key removal using mock storage | PASS |
