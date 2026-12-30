@@ -105,6 +105,9 @@ jobs:
         working-directory: apps/mobile
       - run: flutter build apk --debug
         working-directory: apps/mobile
+      - name: Check Android cold and warm links and encrypted storage after process restart
+        timeout-minutes: 12
+        run: bash scripts/android_device_check.sh
   ios:
     runs-on: macos-latest
     steps:
