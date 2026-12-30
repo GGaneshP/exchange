@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 2 under verification
+
+Added the Supabase identity migration, account RPC, Go session and MFA handling, account screens, Flutter secure storage, synthetic review, demo provisioning, branded email templates, OpenAPI and isolated provider tests. Public deployment and monetary capabilities remain disabled.
+
 ## Phase 1 continuation in Codex Cloud
 
 - Verified the hosted session pooler and gateway readiness on GitHub Actions

@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
@@ -61,6 +62,33 @@ func TestRateLimit(t *testing.T) {
 		a.ServeHTTP(w, httptest.NewRequest("GET", "/health", nil))
 		if w.Code != want {
 			t.Fatal(w.Code)
+		}
+	}
+}
+
+func TestPublicAccountConfiguration(t *testing.T) {
+	for _, enabled := range []bool{false, true} {
+		a := testAPI()
+		if enabled {
+			a.deps.Accounts = http.NotFoundHandler()
+		}
+		w := httptest.NewRecorder()
+		a.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/config/public", nil))
+		var flags map[string]any
+		if json.Unmarshal(w.Body.Bytes(), &flags) != nil || flags["authentication_available"] != enabled {
+			t.Fatal("wrong authentication flag")
+		}
+		for _, name := range []string{"live_trading", "real_deposits", "real_withdrawals", "external_order_routing", "options_trading", "option_chain", "otp"} {
+			if flags[name+"_enabled"] != false {
+				t.Fatalf("missing or unsafe flag %s", name)
+			}
+		}
+		if !enabled {
+			w = httptest.NewRecorder()
+			a.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/auth/me", nil))
+			if w.Code != 503 {
+				t.Fatal("unconfigured accounts must fail closed")
+			}
 		}
 	}
 }

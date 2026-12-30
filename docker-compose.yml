@@ -38,6 +38,9 @@ services:
       APP_ENV: development
       QBIT_MODE: sandbox
       MARKET_DATA_MODE: synthetic
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+      QBIT_SITE_URL: ${QBIT_SITE_URL:-http://localhost:3000}
       DATABASE_URL: postgresql://qbit_health:${QBIT_DB_HEALTH_PASSWORD:?Set health-role password}@postgres:5432/qbit?sslmode=disable
       REDIS_URL: redis://redis:6379
       LIVE_TRADING_ENABLED: "false"

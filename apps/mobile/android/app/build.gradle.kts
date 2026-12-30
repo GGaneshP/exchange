@@ -16,6 +16,12 @@ android {
 
     defaultConfig {
         applicationId = "com.qbitexchange.qbit_mobile"
+        if (System.getenv("QBIT_ACCOUNT_SANDBOX") == "1") {
+            applicationIdSuffix = ".accounts"
+            manifestPlaceholders["appLabel"] = "Qbit Accounts"
+        } else {
+            manifestPlaceholders["appLabel"] = "Qbit Exchange"
+        }
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

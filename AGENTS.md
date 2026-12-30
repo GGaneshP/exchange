@@ -7,8 +7,9 @@ Read `docs/MASTER_PROMPT.md`, `docs/PHASE_01.md`, `PROJECT_STATUS.md` and
 
 - Work in the existing GGaneshP/exchange repository; preserve history/settings.
   No additional repository, force push, branch deletion or visibility change.
-- Stop at the Phase 1 checkpoint. Obtain explicit authorization before Phase 2.
-- No live trading, external order routing, real deposits/payouts, options or OTP.
+- Phase 2 is authorized by docs/PHASE_02.md. Read docs/AUTHENTICATION.md.
+  Stop before Phase 3 and wait for explicit approval.
+- No live trading, external order routing, real deposits/payouts, options or customer OTP.
   No real credentials, customer data, production services, or public deployment.
 - Binance and Upstox only; read-only market data. Real provider feeds are Phase 3.
   Clearly label synthetic market fixtures.

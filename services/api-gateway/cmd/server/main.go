@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/GGaneshP/exchange/services/api-gateway/internal/account"
 	"github.com/GGaneshP/exchange/services/api-gateway/internal/config"
 	"github.com/GGaneshP/exchange/services/api-gateway/internal/httpapi"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -25,6 +26,9 @@ func main() {
 	}
 	ctx := context.Background()
 	var deps httpapi.Dependencies
+	if accounts := account.FromEnv(); accounts != nil {
+		deps.Accounts = accounts
+	}
 	if cfg.Pool != nil {
 		pool, err := pgxpool.NewWithConfig(ctx, cfg.Pool)
 		if err != nil {
@@ -49,7 +53,7 @@ func main() {
 		deps.Redis = func(ctx context.Context) error { return client.Ping(ctx).Err() }
 	}
 	api := httpapi.New(deps, cfg.Origins, logger)
-	server := &http.Server{Addr: cfg.Addr, Handler: api, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}
+	server := &http.Server{Addr: cfg.Addr, Handler: api, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 40 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}
 	stop, done := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer done()
 	errCh := make(chan error, 1)

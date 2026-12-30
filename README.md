@@ -2,10 +2,10 @@
 
 **Next-Generation Multi-Asset Futures Trading Platform**
 
-Phase 1 development foundation — original web applications, a read-only Go API,
+Phase 2 development sandbox with web applications, a Go account gateway,
 local PostgreSQL/Redis integration, versioned Supabase schema and mobile source.
-**Not a deployed exchange or financial service.** Authentication, trading
-execution, wallets and monetary operations are disabled; all prices are synthetic.
+**Not a deployed exchange or financial service.** Trading and monetary operations remain disabled. All prices are synthetic.
+See [account setup](docs/SUPABASE_AUTH_SETUP.md) for optional Auth configuration.
 
 ## Quick start
 
@@ -27,7 +27,7 @@ Local applications (when started):
 |---|---|
 | Public website | http://localhost:3000 |
 | Customer trading workspace | http://localhost:3001 |
-| Admin (access locked) | http://localhost:3002 |
+| Admin (MFA required) | http://localhost:3002 |
 | Go API health | http://localhost:8080/health |
 | Go API readiness | http://localhost:8080/ready |
 
@@ -60,5 +60,4 @@ working customer authentication or cloud resources.
 - [Security](SECURITY.md), [test report](TEST_REPORT.md), [changelog](CHANGELOG.md)
 - [Agent instructions](AGENTS.md)
 
-The existing repository is `GGaneshP/exchange`. Phase 2 must not start
-automatically. See TASKS.md for remaining Phase 1 verification.
+The existing repository is `GGaneshP/exchange`. [Phase 2](docs/PHASE_02.md) is under verification. Phase 3 requires separate approval.

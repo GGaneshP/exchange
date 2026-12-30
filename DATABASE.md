@@ -1,3 +1,11 @@
+# Phase 2 database changes
+
+Migration 20261226122012_phase02_accounts.sql ran once via Supabase MCP after clean local testing. There were no existing Auth users at migration time. Do not assume backfill for another installation. The hosted public schema has 21 RLS tables. Read the foundation section below as historical.
+
+Auth insert and verification synchronize the UUID, profile and settings. A unique wallet_provisioning row enables a fixed INR 100,000 demo display without a ledger or money movements. user_devices, security_events, kyc_sandbox and user_settings complete the five new tables. Security events and audit rows capture status and review history. Timestamps use timestamptz.
+
+Direct authenticated identity and profile reads have been revoked. qbit_account uses an empty search path, a caller-derived actor and row locking. Only authenticated clients can invoke it. Auth tables remain provider-owned. Catalog access is unchanged. The prior password and verification token tables stay unused. Never insert test users directly on the hosted project.
+
 # Database foundation
 
 Primary cloud target: Supabase PostgreSQL, development project named
@@ -46,7 +54,9 @@ authentication and must never be applied to Supabase. Test:
 psql -v ON_ERROR_STOP=1 -f infrastructure/docker/local-auth-bootstrap.sql
 psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261226065529_phase01_foundation.sql
 psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261226065754_phase01_health_role.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261226122012_phase02_accounts.sql
 psql -v ON_ERROR_STOP=1 -f tests/foundation_db.sql
+psql -v ON_ERROR_STOP=1 -f tests/accounts.sql
 ```
 
 Set connection details securely via your shell or a local credential store.

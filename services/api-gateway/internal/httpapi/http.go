@@ -1,4 +1,4 @@
-// Package httpapi provides a read-only, fail-closed development HTTP API.
+// Package httpapi provides a fail-closed development HTTP API.
 package httpapi
 
 import (
@@ -17,7 +17,10 @@ import (
 )
 
 type Probe func(context.Context) error
-type Dependencies struct{ Database, Redis Probe }
+type Dependencies struct {
+	Database, Redis Probe
+	Accounts        http.Handler
+}
 type API struct {
 	deps    Dependencies
 	origins map[string]bool
@@ -92,8 +95,9 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		w.Header().Set("Access-Control-Allow-Origin", origin)
-		w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		w.Header().Set("Access-Control-Allow-Credentials", "true")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Qbit")
 		w.Header().Set("Access-Control-Expose-Headers", "X-Request-ID")
 	}
 	if !a.allow(r.RemoteAddr) {
@@ -104,9 +108,18 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}
-	// No write routes exist; toggling an environment variable cannot create one.
+	for _, prefix := range []string{"auth/", "profile", "security/", "admin/", "kyc/", "wallet/provisioning-status"} {
+		if strings.HasPrefix(r.URL.Path, "/api/v1/"+prefix) {
+			if a.deps.Accounts == nil {
+				failure(w, 503, "auth_unconfigured")
+				return
+			}
+			a.deps.Accounts.ServeHTTP(w, r)
+			return
+		}
+	}
 	if r.Method != http.MethodGet {
-		w.Header().Set("Allow", "GET, OPTIONS")
+		w.Header().Set("Allow", "GET, POST, PATCH, DELETE, OPTIONS")
 		failure(w, http.StatusMethodNotAllowed, "sandbox_read_only")
 		return
 	}
@@ -125,9 +138,9 @@ func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		jsonResponse(w, status, map[string]string{"status": state, "database": db, "redis": redis})
 	case "/api/v1/status":
-		jsonResponse(w, 200, map[string]any{"service": "qbit-api", "phase": 1, "mode": "sandbox", "market_data": "synthetic", "trading_execution": false})
+		jsonResponse(w, 200, map[string]any{"service": "qbit-api", "phase": 2, "mode": "sandbox", "market_data": "synthetic", "trading_execution": false})
 	case "/api/v1/config/public":
-		jsonResponse(w, 200, map[string]any{"app_name": "Qbit Exchange", "currency": "INR", "timezone": "Asia/Kolkata", "paper_starting_balance": "100000.00", "market_data_mode": "synthetic", "paper_trading_enabled": false, "live_trading_enabled": false, "real_deposits_enabled": false, "real_withdrawals_enabled": false, "external_order_routing_enabled": false, "options_trading_enabled": false, "otp_enabled": false, "authentication_available": false})
+		jsonResponse(w, 200, map[string]any{"app_name": "Qbit Exchange", "currency": "INR", "timezone": "Asia/Kolkata", "paper_starting_balance": "100000.00", "market_data_mode": "synthetic", "paper_trading_enabled": false, "live_trading_enabled": false, "real_deposits_enabled": false, "real_withdrawals_enabled": false, "external_order_routing_enabled": false, "options_trading_enabled": false, "otp_enabled": false, "option_chain_enabled": false, "authentication_available": a.deps.Accounts != nil})
 	case "/api/v1/instruments":
 		var results []market.Instrument
 		for _, provider := range []market.Provider{market.Mock{ProviderName: "binance"}, market.Mock{ProviderName: "upstox"}} {

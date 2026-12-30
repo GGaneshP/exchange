@@ -2,7 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'api_client.dart';
 
-void main() => runApp(const QbitApp());
+import "accounts.dart";
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initAccounts();
+  runApp(const QbitApp());
+}
 
 class QbitApp extends StatefulWidget {
   const QbitApp({super.key});
@@ -61,7 +67,9 @@ class _SplashState extends State<Splash> {
 
   @override
   Widget build(BuildContext context) {
-    if (showIntro) return Onboarding(onTheme: widget.onTheme);
+    if (showIntro) {
+      return AccountEntry(child: Onboarding(onTheme: widget.onTheme));
+    }
     return const Scaffold(
       body: Center(
         child: Column(
@@ -88,7 +96,7 @@ class Onboarding extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,10 +118,26 @@ class Onboarding extends StatelessWidget {
                 const SizedBox(height: 24),
                 const SandboxNotice(),
                 const SizedBox(height: 30),
+                if (configured) ...[
+                  for (final register in [false, true])
+                    SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                            onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        AuthLayout(register: register))),
+                            child: Text(register
+                                ? 'Create account'
+                                : auth.currentSession == null
+                                    ? 'Login'
+                                    : 'My account'))),
+                  const SizedBox(height: 8),
+                ],
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: () => Navigator.of(context).pushReplacement(
+                    onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => Dashboard(onTheme: onTheme),
                       ),
@@ -121,17 +145,18 @@ class Onboarding extends StatelessWidget {
                     child: const Text('Explore sandbox'),
                   ),
                 ),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const AuthLayout(register: false),
+                if (!configured)
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const AuthLayout(register: false),
+                        ),
                       ),
+                      child: const Text('My account'),
                     ),
-                    child: const Text('Sign in preview'),
                   ),
-                ),
               ],
             ),
           ),
@@ -159,50 +184,6 @@ class SandboxNotice extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      );
-}
-
-class AuthLayout extends StatelessWidget {
-  const AuthLayout({super.key, required this.register});
-  final bool register;
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(register ? 'Registration' : 'Sign in')),
-        body: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            const SandboxNotice(),
-            const SizedBox(height: 20),
-            if (register)
-              const TextField(
-                enabled: false,
-                decoration: InputDecoration(labelText: 'Full name'),
-              ),
-            const TextField(
-              enabled: false,
-              decoration: InputDecoration(labelText: 'Email address'),
-            ),
-            const TextField(
-              enabled: false,
-              obscureText: true,
-              decoration: InputDecoration(labelText: 'Password'),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: null,
-              child: Text(register ? 'Register disabled' : 'Sign in disabled'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => AuthLayout(register: !register),
-                ),
-              ),
-              child:
-                  Text(register ? 'Back to sign in' : 'Registration preview'),
-            ),
-          ],
         ),
       );
 }
@@ -310,11 +291,12 @@ class _DashboardState extends State<Dashboard> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Card(
+            Card(
               child: ListTile(
-                leading: Icon(Icons.account_circle),
-                title: Text('Profile'),
-                subtitle: Text('Not signed in'),
+                leading: const Icon(Icons.account_circle),
+                title: const Text('Profile'),
+                subtitle:
+                    Text(configured ? 'Manage your account' : 'Not signed in'),
               ),
             ),
             OutlinedButton(
@@ -323,7 +305,7 @@ class _DashboardState extends State<Dashboard> {
                   builder: (_) => const AuthLayout(register: false),
                 ),
               ),
-              child: const Text('Sign in preview'),
+              child: const Text('My account'),
             ),
           ],
         );

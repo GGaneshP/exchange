@@ -1,14 +1,16 @@
-# Architecture — Phase 1
+# Architecture — Phase 2
+
+[Authentication](docs/AUTHENTICATION.md) connects browser cookies and mobile bearer requests to Go, Supabase Auth and a session-gated PostgREST RPC over HTTPS. No database owner key is required. The independent health pool still uses PostgreSQL TCP.
 
 ## Implemented development foundation
 
 - **apps/website:** Next.js, React, TypeScript, Tailwind, original shared UI
   primitives (Shadcn-style Slot + utility class composition). Marketing and
-  markets pages; authentication and legal layouts are explicitly inactive.
+  markets pages; account flows and draft legal layouts.
 - **apps/trading-web:** responsive synthetic catalog, Lightweight Charts
   visual-only candles, locked order ticket and wallet/profile layouts.
 - **apps/admin:** independent Next.js app. A server proxy and protected route
-  layout deny administrative access; an inert login and eight protected layouts.
+  layout gate staff pages. The database checks live MFA and permissions on each request.
 - **apps/mobile:** Flutter/Dart source, navigation, themes, sandbox layouts and
   read-only health client. Native runners included. See TEST_REPORT.md for build status.
 - **services/api-gateway:** Go HTTP API, request IDs, JSON logging, bounded
@@ -26,21 +28,21 @@
 ```text
 Website ─────────┐
 Trading website ─┼─ shared synthetic catalog / read-only API client
-Mobile (preview) ┘             │
+Mobile (sandbox) ┘             │
                           Go API :8080
                        /                \
                 pgx pool                 Redis
                PostgreSQL              readiness
-Admin app ── server deny-by-default (no active admin authentication)
+Admin app ── server deny-by-default with AAL2 and live grants
 ```
 
 The frontend currently uses bundled synthetic fixtures; the shared API client
 provides a GET-only integration seam. No market price is a live quote and
-no account or simulated order execution occurs.
+order execution is disabled.
 
 ## Planned boundaries (not working features yet)
 
-Auth/users (Phase 2); live read-only provider adapters (Phase 3); wallet/ledger/
+Live read-only provider adapters (Phase 3); wallet/ledger/
 payment sandbox (Phase 4); Rust execution (Phase 5); risk and backend
 monitoring (Phase 6); customer/admin/mobile expansions (Phases 7–9);
 FastAPI/analytics/developer API (Phase 10); security/performance/approval

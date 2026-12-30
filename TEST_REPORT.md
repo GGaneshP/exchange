@@ -1,3 +1,44 @@
+# Phase 2 verification
+
+The Phase 1 results below are historical. [Draft PR #2](https://github.com/GGaneshP/exchange/pull/2) targets the verified Phase 1 branch. [CI for d31860e](https://github.com/GGaneshP/exchange/actions/runs/51947483204) built the Android debug app and passed web, backend and Compose. Check the PR's latest Actions results for the current commit and unsigned iOS build.
+
+| Scope | Evidence | Result |
+|---|---|---|
+| Hosted account RPC boundary | Migration 20261227062542 applied. Invoker entry point, anonymous execution denied, authenticated private schema usage denied. Security Advisor cleared the executable definer warning. | PASS |
+| Leaked password protection | Security Advisor still reports this warning. [Supabase requires Pro or higher](https://supabase.com/docs/guides/auth/password-security). Project remains on Free. | BLOCKED |
+| Hosted refresh rotation | Normal Chrome retained the same application session after POST /api/v1/auth/refresh. Supabase recorded a refresh, one retired token and one current token. Only counts were inspected. | PASS |
+| Hosted targeted revocation | The operator revoked the Incognito session from normal Chrome. Incognito returned to login on reload. Normal Chrome retained device access. The database confirmed only the targeted session of the tested pair was marked revoked. | PASS |
+| Development Supabase | Migration 20261226122012 listed, trigger enabled, 21 RLS tables, anonymous execute denied, zero seeded admins | PASS |
+| Hosted Auth discovery | Settings and ES256 JWKS 200, email confirmation required, anonymous RPC 401 | PASS |
+| Local Auth server with Mailpit | Synthetic registration, duplicate identity count, unverified denial, single-use confirmation, password login, wrong password, reset, global logout, replay denial and verified TOTP session | PASS |
+| Go gateway with mocked Auth | Race tests, vet, build, issuer, audience, signature, expiry, password validation, generic mail responses, forged state rejection, CSRF header, cookie flags, limiter, mocked expired links | PASS |
+| PostgreSQL with local Auth fixtures | Session expiry and revocation, restriction checks for suspended accounts, cross-user isolation, metadata escalation denial, MFA gate, KYC review, profile and settings, wallet uniqueness and audit | PASS |
+| Next.js and Chromium | Three builds and typechecks, browser smoke including simulated login and inert markup, locked orders and unauthorized staff redirects | PASS |
+| Flutter local | Analyzer and widget regression test for sandbox navigation and disabled operations | PASS |
+| Hosted Google login | Verified Google identity and matching live Auth and application sessions, profile and demo wallet | PASS |
+| Hosted staff | Verified live AAL2 session, verified TOTP factor, application admin session and matching admin.login audit record | PASS |
+| Shared preview | Browser test with synthetic responses loaded customer and audit rows with the staff asset prefix. The operator confirmed the live customer list after refresh | PASS |
+| Isolated Auth and PostgREST | Dual-inbox email change, expiry and replay, refresh rotation, second-device revocation after refresh, auditor before and after MFA, one wallet per verified account | PASS |
+| Private gateway | Auth configuration detected, anonymous admin API returned 401, temporary enrollment returned 410 and all six financial and options switches were off | PASS |
+| Local role checks | tests/account_roles.sql runs 42 authorization cases on a disposable database | PASS |
+| Android account sandbox | Login, registration, recovery navigation and form validation passed in Flutter. Synthetic mobile callback accepted and duplicate parameters rejected. Hosted email delivery and on-phone Google sign-in are unverified. | PARTIAL |
+| Android API 35 emulator | [Run 52697343426](https://github.com/GGaneshP/exchange/actions/runs/52697343426) restored a synthetic SDK session after force-stop, cleared secure storage and handled package-targeted cold and warm links. | PASS |
+| Native registration | Android HTTPS filter, backup flag, three paths, iOS entitlement and both Flutter routing flags match the sandbox configuration. This is a static check. | PASS |
+| SDK recovery | Fresh Supabase Auth client recovered a valid session, refreshed an expired fixture and rejected a revoked fixture. HTTP and secure storage were mocked. | PASS |
+| Flutter callback validation and session storage | Approved and malformed URL fixtures, session restoration and PKCE key removal using mock storage | PASS |
+| Android and iOS device tests | Approved HTTPS association host, signing identities and mobile test devices pending | BLOCKED |
+| Branded email | Isolated Auth used Qbit confirmation, recovery and dual address-change links. The test consumer rendered five notifications and suppressed duplicate event IDs during replay. | PASS |
+| External delivery | Durable consumer, SMTP approval and hosted delivery pending | DEFERRED |
+| Mobile SDK | Mock HTTP tested signup, unconfirmed access denial, recovery, password login, PKCE exchange, scoped profile, settings and KYC operations, logout request and denied RPC. | PASS |
+
+### Phase 2 engineering review
+
+Go race tests and vet, six Python checks, Flutter analysis and nine Flutter tests passed. The isolated provider suite passed 65 checks. Sandbox and tracked-file secret checks passed. The review covered session cookies, JWT validation, origin checks, authorization, MFA and mobile callback validation. Extra callback credentials and blank token hashes are now rejected. An older initial link cannot supersede a link already handled from the stream.
+
+The hosted security advisor still reports leaked password protection. Neither temporary pooler variable was present in the verification process. This does not verify removal from GitHub or the Codex Personal vault. The Phase 1 verification workflow requires fresh credentials if intentionally rerun. Signed devices, domain ownership, secret removal and independent release review remain open.
+
+Reproduce local provider tests with bash scripts/test_auth_local.sh. The gateway tests use a mock HTTP provider separately from the local Auth container. The browser smoke test mocks account responses. These do not establish complete end-to-end hosted user authentication. Temporary repository Actions secret management returned HTTP 403. Follow docs/SUPABASE_AUTH_SETUP.md for cleanup. Phase 3 remains blocked.
+
 # Phase 1 verification in Codex Cloud
 
 ## Hosted verification at 777d937 — PASS

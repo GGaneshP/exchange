@@ -1,3 +1,7 @@
+# Phase 2 setup
+
+Follow [the Auth guide](docs/SUPABASE_AUTH_SETUP.md) for the private development configuration. Supply QBIT_INTERNAL_API_URL to the admin server when the browser API origin cannot be reached from its container. Use the same browser hostname for API and apps so host-only cookies work. A local Postgres bootstrap supports schema testing only. Run bash scripts/test_auth_local.sh for an isolated Auth server with captured mail. Keep real delivery and public deployment disabled.
+
 # Local development setup — no public deployment
 
 ## Linux/macOS shell (local only)
@@ -37,7 +41,7 @@ docker compose up --build
 ## Application URLs
 
 Public website http://localhost:3000; trading preview http://localhost:3001;
-admin lock screen http://localhost:3002/login; health http://localhost:8080/health;
+admin sign-in http://localhost:3002/login; health http://localhost:8080/health;
 readiness http://localhost:8080/ready. These work only when running locally.
 Docker Compose also binds local Postgres and Redis to 127.0.0.1.
 
@@ -59,3 +63,7 @@ Android requires the SDK. iOS requires macOS and Xcode.
 
 No deployment authorized. QbitExchange has both Phase 1 migrations.
 See DATABASE.md for secure gateway configuration and pool verification.
+
+### Shared private admin preview
+
+When the preview routes admin assets through /staff/_next/ and strips /staff before forwarding them to the admin server, set QBIT_ADMIN_ASSET_PREFIX=/staff for both the admin build and server process. Otherwise the dynamic customer and audit pages may fetch the website bundles and stall on loading. Leave this variable unset for standalone development.
