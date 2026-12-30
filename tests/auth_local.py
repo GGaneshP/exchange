@@ -2,6 +2,8 @@
 
 import base64
 import hmac
+from html import unescape
+from urllib.parse import urlsplit, parse_qs
 import json
 import re
 import secrets
@@ -34,13 +36,27 @@ def check(result, action):
         sys.exit(1)
 
 
-def mail():
+def branded_link(body, kind):
+    links = re.findall(r'href="([^"]+)"', body)
+    check(len(links) == 1 and "QBIT EXCHANGE" in body, "Branded " + kind)
+    url = urlsplit(unescape(links[0]))
+    fields = parse_qs(url.fragment, keep_blank_values=True)
+    path = "/reset-password" if kind == "recovery" else "/verify-email"
+    check(
+        url.scheme == "http" and url.netloc == "localhost:3000"
+        and url.path == path and not url.query
+        and set(fields) == {"type", "token_hash"} and fields["type"] == [kind]
+        and len(fields["token_hash"]) == 1 and bool(fields["token_hash"][0]),
+        "Single-purpose fragment " + kind,
+    )
+    return fields["token_hash"][0]
+
+
+def mail(kind="signup"):
     time.sleep(1)
     messages = call("http://qbit-mail:8025/api/v1/messages")[1]["messages"]
     msg = call("http://qbit-mail:8025/api/v1/message/" + messages[0]["ID"])[1]
-    t = re.search(r'token=([^&"]+)', msg["HTML"])
-    check(bool(t), "Email link")
-    return t[1]
+    return branded_link(msg["HTML"], kind)
 
 
 account = {
@@ -120,7 +136,7 @@ check(
 )
 for i, m in enumerate(messages):
     html = call("http://qbit-mail:8025/api/v1/message/" + m["ID"])[1]["HTML"]
-    h = re.search(r'token=([^&"]+)', html)[1]
+    h = branded_link(html, "email_change")
     check(
         call("verify", {"type": "email_change", "token_hash": h})[0] == 200,
         "Confirm change",
@@ -141,7 +157,7 @@ check(
 )
 time.sleep(2)
 check(call("recover", {"email": account["email"]})[0] == 200, "Recovery request")
-link = {"type": "recovery", "token_hash": mail()}
+link = {"type": "recovery", "token_hash": mail("recovery")}
 status, session = call("verify", link)
 check(status == 200, "Recovery link")
 check(
@@ -212,7 +228,7 @@ old_confirm = {"type": "signup", "token_hash": mail()}
 check(
     call("recover", {"email": account["email"]})[0] == 200, "Expired recovery fixture"
 )
-old_reset = {"type": "recovery", "token_hash": mail()}
+old_reset = {"type": "recovery", "token_hash": mail("recovery")}
 time.sleep(12)
 check(call("verify", old_confirm)[0] >= 400, "Expired signup rejected")
 check(call("verify", old_reset)[0] >= 400, "Expired recovery rejected")

@@ -9,7 +9,10 @@
 - [ ] Enable leaked password protection when supported by the project plan and verify the advisor again.
 - [x] Verify hosted refresh rotation and targeted session revocation with two browser sessions on the same Google account.
 - [ ] Verify hosted email change with a dedicated test identity when mail testing resumes.
-- [ ] Approve mail delivery, connect event delivery, verify branded messages and Google linking. Install and test app associations with approved signing identities.
+- [x] Exercise all eight branded mail templates and replay the isolated notification batch without duplicate messages.
+- [x] Test the mobile SDK with simulated registration, password recovery, login, PKCE exchange, restricted RPC and access denial.
+- [ ] Approve external delivery and a durable notification worker. Verify hosted Google linking and delivery.
+- [ ] Install and test app associations with approved signing identities and verify Google return on a physical phone.
 - [x] Verify hosted staff MFA, admin audit entry and customer list. Exercise all seven roles on isolated PostgreSQL.
 - [x] Run the Phase 2 engineering review, native registration checks and mocked SDK recovery tests.
 - [ ] Complete security and legal review before general customer onboarding.

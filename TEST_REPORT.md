@@ -27,11 +27,13 @@ The Phase 1 results below are historical. [Draft PR #2](https://github.com/GGane
 | SDK recovery | Fresh Supabase Auth client recovered a valid session, refreshed an expired fixture and rejected a revoked fixture. HTTP and secure storage were mocked. | PASS |
 | Flutter callback validation and session storage | Approved and malformed URL fixtures, session restoration and PKCE key removal using mock storage | PASS |
 | Android and iOS device tests | Approved HTTPS association host, signing identities and mobile test devices pending | BLOCKED |
-| Event delivery | Templates and event records exist. Consumer, SMTP approval and actual notifications pending | DEFERRED |
+| Branded email | Isolated Auth used Qbit confirmation, recovery and dual address-change links. The test consumer rendered five notifications and suppressed duplicate event IDs during replay. | PASS |
+| External delivery | Durable consumer, SMTP approval and hosted delivery pending | DEFERRED |
+| Mobile SDK | Mock HTTP tested signup, unconfirmed access denial, recovery, password login, PKCE exchange, scoped profile, settings and KYC operations, logout request and denied RPC. | PASS |
 
 ### Phase 2 engineering review
 
-Go race tests and vet, six Python checks, Flutter analysis and six Flutter tests passed. The isolated provider suite passed 55 checks. Sandbox and tracked-file secret checks passed. The review covered session cookies, JWT validation, origin checks, authorization, MFA and mobile callback validation. Extra callback credentials and blank token hashes are now rejected. An older initial link cannot supersede a link already handled from the stream.
+Go race tests and vet, six Python checks, Flutter analysis and nine Flutter tests passed. The isolated provider suite passed 65 checks. Sandbox and tracked-file secret checks passed. The review covered session cookies, JWT validation, origin checks, authorization, MFA and mobile callback validation. Extra callback credentials and blank token hashes are now rejected. An older initial link cannot supersede a link already handled from the stream.
 
 The hosted security advisor still reports leaked password protection. Neither temporary pooler variable was present in the verification process. This does not verify removal from GitHub or the Codex Personal vault. The Phase 1 verification workflow requires fresh credentials if intentionally rerun. Signed devices, domain ownership, secret removal and independent release review remain open.
 

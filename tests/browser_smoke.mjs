@@ -18,6 +18,19 @@ try {
   assert.equal(await page.locator("tbody tr").count(),4);
   await page.getByRole("button",{name:"Switch to light theme"}).click();
   assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
+  const mobile = website + "/auth/callback?state=android_" + "a".repeat(43) + "&code=" + "b".repeat(36);
+  const response = await page.goto(mobile);
+  assert.equal(response.status(), 200);
+  assert.match(response.headers()["cache-control"], /no-store/);
+  assert.equal(response.headers()["referrer-policy"], "no-referrer");
+  const intent = await page.getByRole("link", {name:"Open Qbit Accounts"}).getAttribute("href");
+  assert.ok(intent.endsWith("#Intent;scheme=qbitaccounts;package=com.qbitexchange.qbit_mobile.accounts;end"));
+  for (const bad of ["&code=duplicate","&state=duplicate","&error=denied"]) {
+    assert.equal((await page.goto(mobile + bad)).status(), 400);
+    assert.equal(await page.locator("a").count(), 0);
+  }
+  await page.goto(website+"/auth/callback?state=web&code=fixture");
+  await page.getByRole("button",{name:"Finish Google sign-in"}).waitFor();
   await page.goto(website+"/login");
   assert.equal(await page.getByLabel("Email address").isEnabled(),true);
   // Synthetic browser boundary. Only the gateway is mocked in this scenario.
