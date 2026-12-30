@@ -10,10 +10,16 @@ sudo apt-get install -y -qq libpulse0 libxkbcommon-x11-0 libxcb-cursor0 libnss3 
 adb start-server
 image='system-images;android-35;default;x86_64'
 sdkmanager --install 'emulator' "$image" > "$RUNNER_TEMP/sdk.log"
-echo no | avdmanager create avd -n qbit_ci -k "$image"
+export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+avd="$ANDROID_AVD_HOME/qbit_ci.avd"
+avdmanager create avd --force --name qbit_ci --package "$image" --path "$avd" --device pixel_6
+test -f "$avd/config.ini"
+# Different versions of the CLI and emulator can use different AVD roots.
+printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd" > "$ANDROID_AVD_HOME/qbit_ci.ini"
 sudo chown "$(id -un)" /dev/kvm
 emulator -accel-check
-emulator -list-avds
+emulator -list-avds | grep -Fx qbit_ci
 emulator -avd qbit_ci -port 5554 -no-window -no-audio -no-snapshot -gpu swiftshader_indirect -no-boot-anim -no-metrics -camera-back none -partition-size 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
 trap 'tail -35 "$RUNNER_TEMP/emulator.log"; kill "$pid" 2>/dev/null || true' EXIT
