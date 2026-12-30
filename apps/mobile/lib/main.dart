@@ -96,7 +96,7 @@ class Onboarding extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,10 +118,26 @@ class Onboarding extends StatelessWidget {
                 const SizedBox(height: 24),
                 const SandboxNotice(),
                 const SizedBox(height: 30),
+                if (configured) ...[
+                  for (final register in [false, true])
+                    SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                            onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        AuthLayout(register: register))),
+                            child: Text(register
+                                ? 'Create account'
+                                : auth.currentSession == null
+                                    ? 'Login'
+                                    : 'My account'))),
+                  const SizedBox(height: 8),
+                ],
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: () => Navigator.of(context).pushReplacement(
+                    onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => Dashboard(onTheme: onTheme),
                       ),
@@ -129,17 +145,18 @@ class Onboarding extends StatelessWidget {
                     child: const Text('Explore sandbox'),
                   ),
                 ),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const AuthLayout(register: false),
+                if (!configured)
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const AuthLayout(register: false),
+                        ),
                       ),
+                      child: const Text('My account'),
                     ),
-                    child: const Text('My account'),
                   ),
-                ),
               ],
             ),
           ),
@@ -274,11 +291,12 @@ class _DashboardState extends State<Dashboard> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Card(
+            Card(
               child: ListTile(
-                leading: Icon(Icons.account_circle),
-                title: Text('Profile'),
-                subtitle: Text('Not signed in'),
+                leading: const Icon(Icons.account_circle),
+                title: const Text('Profile'),
+                subtitle:
+                    Text(configured ? 'Manage your account' : 'Not signed in'),
               ),
             ),
             OutlinedButton(

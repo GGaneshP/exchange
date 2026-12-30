@@ -4,6 +4,21 @@ import 'package:qbit_mobile/accounts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test("Only an unambiguous Android PKCE return is accepted", () {
+    final state = "android_${"a" * 43}";
+    final link =
+        "qbitaccounts://signin/auth/callback?state=$state&code=abcdefghijklmnop";
+    expect(validRelay(Uri.parse(link)), isTrue);
+    for (final bad in [
+      "$link&state=$state",
+      "$link&code=extra",
+      "$link#token",
+      link.replaceFirst("signin", "other"),
+      link.replaceFirst(state, "bad")
+    ]) {
+      expect(validRelay(Uri.parse(bad)), isFalse);
+    }
+  });
   test('Only approved account link purposes are accepted', () {
     const host = 'https://$linkHost';
     for (final path in [

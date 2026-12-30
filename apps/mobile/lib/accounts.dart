@@ -1,23 +1,56 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:app_links/app_links.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-const project = String.fromEnvironment('SUPABASE_URL');
-const publishable = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+String project = const String.fromEnvironment('SUPABASE_URL');
+String publishable = const String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 const apiRoot = String.fromEnvironment('QBIT_API_URL');
 const linkHost = String.fromEnvironment('QBIT_LINK_HOST',
     defaultValue: 'accounts.example.invalid');
-final configured = project.startsWith('https://') &&
+String? sandboxOrigin;
+bool get configured =>
+    project.startsWith('https://') &&
     publishable.startsWith('sb_publishable_') &&
-    apiRoot.startsWith('https://');
+    (apiRoot.startsWith('https://') || sandboxOrigin != null);
+
+bool validRelay(Uri uri) {
+  final q = uri.queryParametersAll;
+  return uri.scheme == 'qbitaccounts' &&
+      uri.host == 'signin' &&
+      !uri.hasPort &&
+      uri.userInfo.isEmpty &&
+      uri.path == '/auth/callback' &&
+      !uri.hasFragment &&
+      q.length == 2 &&
+      q['state']?.length == 1 &&
+      q['code']?.length == 1 &&
+      RegExp(r'^android_[a-zA-Z0-9_-]{43}$').hasMatch(q['state']!.single) &&
+      RegExp(r'^[a-zA-Z0-9_-]{16,256}$').hasMatch(q['code']!.single);
+}
+
+Future<void> startGoogle() async {
+  var redirect = 'https://$linkHost/auth/callback';
+  if (sandboxOrigin != null) {
+    final random = Random.secure();
+    final state =
+        'android_${base64Url.encode(List.generate(32, (_) => random.nextInt(256))).replaceAll('=', '')}';
+    await const Vault().setItem(key: 'oauth.state', value: state);
+    redirect = '$sandboxOrigin/auth/callback?state=$state';
+  }
+  await auth.signInWithOAuth(OAuthProvider.google, redirectTo: redirect);
+}
+
 GoTrueClient get auth => Supabase.instance.client.auth;
 
 // Only accept the configured HTTPS origin and one purpose-specific credential.
 bool validAccountLink(Uri uri) {
+  if (sandboxOrigin != null) return validRelay(uri);
   if (uri.scheme != 'https' ||
       uri.host != linkHost ||
       uri.port != 443 ||
@@ -74,6 +107,19 @@ class Vault extends LocalStorage implements GotrueAsyncStorage {
 }
 
 Future<void> initAccounts() async {
+  if (Platform.isAndroid && project.isEmpty && apiRoot.isEmpty) {
+    final c = jsonDecode(await rootBundle.loadString('assets/sandbox.json'));
+    if (c is Map &&
+        RegExp(r'^https://[a-z0-9]{20}\.supabase\.co$')
+            .hasMatch(c['url'] ?? '') &&
+        RegExp(r'^https://[a-z0-9]+--3000--preview\.chatgpt\.site$')
+            .hasMatch(c['origin'] ?? '') &&
+        (c['key'] as String? ?? '').startsWith('sb_publishable_')) {
+      project = c['url'];
+      publishable = c['key'];
+      sandboxOrigin = c['origin'];
+    }
+  }
   if (!configured) return;
   await Supabase.initialize(
       url: project,
@@ -92,6 +138,25 @@ Future<Map<String, dynamic>> request(String path,
   try {
     if (auth.currentSession == null) throw StateError('Signed out');
     if (auth.currentSession!.isExpired) await auth.refreshSession();
+    if (sandboxOrigin != null) {
+      final op = switch ((path, method)) {
+        ('profile', 'GET') => 'profile',
+        ('profile', 'PATCH') => 'profile.update',
+        ('profile/settings', 'GET') => 'settings',
+        ('profile/settings', 'PATCH') => 'settings.update',
+        ('kyc/status', 'GET') => 'kyc',
+        ('kyc/sandbox', 'POST') => 'submit',
+        ('auth/logout', 'POST') => 'logout',
+        ('auth/logout-all', 'POST') => 'logout_all',
+        _ => throw StateError('Unsupported mobile operation')
+      };
+      final result =
+          await Supabase.instance.client.rpc('qbit_account', params: {
+        'op': op,
+        'payload': {...?data, 'device': 'Android · Qbit Accounts'}
+      }).timeout(const Duration(seconds: 15));
+      return Map<String, dynamic>.from(result as Map);
+    }
     final req =
         await client.openUrl(method, Uri.parse('$apiRoot/api/v1/$path'));
     req.followRedirects = false;
@@ -188,6 +253,16 @@ class _AuthState extends State<AuthLayout> {
     if (link != null) {
       if (link.path == '/auth/callback') {
         run(() async {
+          if (sandboxOrigin != null) {
+            const vault = Vault();
+            final state = await vault.getItem(key: 'oauth.state');
+            if (!validRelay(link) ||
+                state == null ||
+                state != link.queryParameters['state']) {
+              throw StateError('Invalid login response');
+            }
+            await vault.removeItem(key: 'oauth.state');
+          }
           await auth.exchangeCodeForSession(link.queryParameters['code']!);
           await load();
         });
@@ -207,6 +282,7 @@ class _AuthState extends State<AuthLayout> {
     final me = await request('profile');
     final settings = await request('profile/settings');
     kyc = await request('kyc/status');
+    if (!mounted) return;
     profile = me;
     emails = settings['product_emails'] == true;
     field('Name').text = me['display_name'] ?? '';
@@ -236,6 +312,7 @@ class _AuthState extends State<AuthLayout> {
   }
 
   void switchMode(String next) {
+    if (!mounted) return;
     setState(() {
       mode = next;
       note = '';
@@ -260,6 +337,10 @@ class _AuthState extends State<AuthLayout> {
             value('Name').length < 2 ||
             value('Country').length != 2) {
           note = 'Check your name, country and consent.';
+          return;
+        }
+        if (!RegExp(r'^[A-Za-z]{2}$').hasMatch(value('Country'))) {
+          note = 'Enter a two-letter country code, for example IN.';
           return;
         }
         await auth.signUp(email: email, password: pass, data: {
@@ -288,6 +369,7 @@ class _AuthState extends State<AuthLayout> {
       default:
         await auth.signInWithPassword(email: email, password: pass);
     }
+    if (!mounted) return;
     field('Password').clear();
     await load();
   }
@@ -363,6 +445,7 @@ class _AuthState extends State<AuthLayout> {
               if (reg || login || reset) input('Password', secret: true),
               if (reset || reg) input('Confirm password', secret: true),
               if (reg) ...[
+                const Text('Country code (e.g. IN)'),
                 input('Country'),
                 input('Referral (optional)'),
                 CheckboxListTile(
@@ -371,11 +454,7 @@ class _AuthState extends State<AuthLayout> {
                     onChanged: (v) => setState(() => agree = v ?? false))
               ],
               button(mode, submit),
-              if (login || reg)
-                button('Continue with Google', () async {
-                  await auth.signInWithOAuth(OAuthProvider.google,
-                      redirectTo: 'https://$linkHost/auth/callback');
-                }),
+              if (login || reg) button('Continue with Google', startGoogle),
               if (login)
                 TextButton(
                     onPressed: () => switchMode('Forgot password'),
