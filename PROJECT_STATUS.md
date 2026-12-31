@@ -1,6 +1,6 @@
-# Phase 3 started · read-only market data
+# Phase 3 · private market data preview
 
-Explicit approval received. The first change adds offline Binance spot trade and Upstox MCX full quote decoders in the Go gateway. Public screens still use synthetic data. No live connections, orders or payments were enabled.
+[Setup and limitations](services/market-data/README.md). Binance spot WebSocket candles, REST history and depth reached Redis and the private Trading Web chart. Upstox instrument discovery and offline V3 decoding are implemented. Authenticated Upstox streaming and live MCX rollover remain unverified. The provider session signal is used for closures, without an independent holiday calendar. Public redistribution remains disabled. Other screens retain synthetic prices. Phase 4 has not started.
 
 ## Phase 2 follow-up
 

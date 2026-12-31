@@ -51,5 +51,7 @@ verification secrets when no longer needed. No live provider or money operations
 
 ## Phase 3 · authorized
 - [x] Decode and validate fixture Binance trades and single-contract Upstox full quotes.
-- [ ] Select approved active MCX contracts, handle expiry and rollover, and verify provider access.
-- [ ] Add read-only streaming, reconnects, session-aware freshness, history, depth, cache and distribution. Check licensing before redistribution.
+- [x] Select nearest unexpired MCX futures from the provider master and test rollover logic.
+- [x] Add Binance streaming, intraday chart, depth, cache, freshness and internal WebSocket distribution.
+- [x] Implement Upstox V3 full feed decoding, subscription and segment status handling.
+- [ ] Verify authenticated Upstox data, live expiry transitions and holiday behavior. Validate redistribution rights before any public rollout.

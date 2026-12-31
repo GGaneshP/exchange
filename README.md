@@ -2,9 +2,9 @@
 
 **Next-Generation Multi-Asset Futures Trading Platform**
 
-Phase 2 development sandbox with web applications, a Go account gateway,
+Phase 3 development sandbox with web applications, a Go account gateway,
 local PostgreSQL/Redis integration, versioned Supabase schema and mobile source.
-**Not a deployed exchange or financial service.** Trading and monetary operations remain disabled. All prices are synthetic.
+**Not a deployed exchange or financial service.** Trading and monetary operations remain disabled. The default preview is synthetic. See the [optional read-only market service](services/market-data/README.md) for private chart streaming.
 See [account setup](docs/SUPABASE_AUTH_SETUP.md) for optional Auth configuration.
 
 ## Quick start

@@ -4,8 +4,10 @@ go 1.26.0
 
 require (
 	github.com/go-jose/go-jose/v4 v4.1.9
+	github.com/gorilla/websocket v1.5.3
 	github.com/jackc/pgx/v5 v5.14.0
 	github.com/redis/go-redis/v9 v9.24.1
+	google.golang.org/protobuf v1.36.11
 )
 
 require (

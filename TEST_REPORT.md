@@ -173,3 +173,12 @@ claimed PASS until observed. Phase 1 is a **partial checkpoint**, not complete.
 
 Flutter test suite passed (9 tests). Local sandbox and tracked secret checks passed. See PROJECT_STATUS.md for outstanding hosted access and physical device limitations. Phase 3 unit fixtures exercise decimal preservation, wrong contracts, unsupported assets, invalid prices, stale and future trades. No live feed or trading tests.
 Go gateway race tests, vet and build passed with Go 1.26.12.
+
+## Phase 3 market stream
+
+- PASS — Go race suite, vet and build, including Redis 7.2.7 DB 14 expiry and warm restoration, WebSocket origin denial and snapshot delivery, stale-state transition, MCX rollover selection and a synthetic V3 protobuf frame.
+- PASS — TypeScript, six Python tests, tracked secret and sandbox checks.
+- PASS — Binance combined stream and history. Redis showed live frames for BTC, ETH, SOL, XRP and BNB against USDT. Chromium showed live one-minute candles, volume and depth on BTC and after switching to ETH.
+- BLOCKED — Upstox live verification needs an authorized access token. Public MCX master download succeeded. No external trading operations or customer data involved.
+- PASS — Chromium hid the quote on service stop, recovered live data on restart with Cloud networking inherited, and showed OFFLINE for the unconfigured commodity feed.
+- PASS — Next.js optimized Trading Web build with the local market socket enabled.
