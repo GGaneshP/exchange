@@ -168,3 +168,8 @@ If using an approved local Chromium binary, set QBIT_CHROMIUM_PATH.
 For DB tests, follow DATABASE.md with a disposable clean DB.
 Remote CI, actual Supabase and Docker image runtime checks must not be
 claimed PASS until observed. Phase 1 is a **partial checkpoint**, not complete.
+
+## Phase 2 follow-up and Phase 3 start
+
+Flutter test suite passed (9 tests). Local sandbox and tracked secret checks passed. See PROJECT_STATUS.md for outstanding hosted access and physical device limitations. Phase 3 unit fixtures exercise decimal preservation, wrong contracts, unsupported assets, invalid prices, stale and future trades. No live feed or trading tests.
+Go gateway race tests, vet and build passed with Go 1.26.12.
