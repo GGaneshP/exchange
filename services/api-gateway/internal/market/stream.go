@@ -168,7 +168,7 @@ func (d *Desk) Run(ctx context.Context, token string) {
 	d.restore(ctx)
 	go retry(ctx, d, "binance", d.binance)
 	if token != "" {
-		go retry(ctx, d, "upstox", func(c context.Context) { d.upstox(c, token) })
+		go d.runMCX(ctx, token)
 	}
 	t := time.NewTicker(time.Second)
 	defer t.Stop()

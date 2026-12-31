@@ -1,6 +1,6 @@
 # Phase 3 · private market data preview
 
-[Setup and limitations](services/market-data/README.md). Binance spot WebSocket candles, REST history and depth reached Redis and the private Trading Web chart. Upstox instrument discovery and offline V3 decoding are implemented. Authenticated Upstox streaming and live MCX rollover remain unverified. The provider session signal is used for closures, without an independent holiday calendar. Public redistribution remains disabled. Other screens retain synthetic prices. Phase 4 has not started.
+[Setup and limitations](services/market-data/README.md). Binance spot WebSocket candles, REST history and depth reached Redis and the private Trading Web chart. Upstox instrument discovery and offline V3 decoding are implemented. Authenticated Upstox streaming and live MCX rollover remain unverified. The Upstox timings calendar gates MCX subscriptions in Indian time, including partial holidays. Segment events can suppress updates during scheduled windows. Public redistribution remains disabled. Other screens retain synthetic prices. Phase 4 has not started.
 
 ## Phase 2 follow-up
 

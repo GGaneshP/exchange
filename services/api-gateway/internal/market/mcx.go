@@ -11,10 +11,11 @@ import (
 )
 
 type future struct {
-	Name, Segment string
-	Kind          string `json:"instrument_type"`
-	Key           string `json:"instrument_key"`
-	Expiry        int64
+	Name    string `json:"underlying_symbol"`
+	Segment string
+	Kind    string `json:"instrument_type"`
+	Key     string `json:"instrument_key"`
+	Expiry  int64
 }
 
 func fronts(all []future, now time.Time) map[string]future {

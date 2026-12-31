@@ -54,4 +54,5 @@ verification secrets when no longer needed. No live provider or money operations
 - [x] Select nearest unexpired MCX futures from the provider master and test rollover logic.
 - [x] Add Binance streaming, intraday chart, depth, cache, freshness and internal WebSocket distribution.
 - [x] Implement Upstox V3 full feed decoding, subscription and segment status handling.
-- [ ] Verify authenticated Upstox data, live expiry transitions and holiday behavior. Validate redistribution rights before any public rollout.
+- [ ] Verify authenticated Upstox data and live expiry transitions. Validate redistribution rights before any public rollout.
+- [x] Gate private subscriptions with the public market timings calendar and reject mini contracts through exact underlying-symbol selection.
