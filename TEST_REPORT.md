@@ -168,3 +168,24 @@ If using an approved local Chromium binary, set QBIT_CHROMIUM_PATH.
 For DB tests, follow DATABASE.md with a disposable clean DB.
 Remote CI, actual Supabase and Docker image runtime checks must not be
 claimed PASS until observed. Phase 1 is a **partial checkpoint**, not complete.
+
+## Phase 2 follow-up and Phase 3 start
+
+Flutter test suite passed (9 tests). Local sandbox and tracked secret checks passed. See PROJECT_STATUS.md for outstanding hosted access and physical device limitations. Phase 3 unit fixtures exercise decimal preservation, wrong contracts, unsupported assets, invalid prices, stale and future trades. No live feed or trading tests.
+Go gateway race tests, vet and build passed with Go 1.26.12.
+
+## Phase 3 market stream
+
+- PASS — Go race suite, vet and build, including Redis 7.2.7 DB 14 expiry and warm restoration, WebSocket origin denial and snapshot delivery, stale-state transition, MCX rollover selection and a synthetic V3 protobuf frame.
+- PASS — TypeScript, six Python tests, tracked secret and sandbox checks.
+- PASS — Binance combined stream and history. Redis showed live frames for BTC, ETH, SOL, XRP and BNB against USDT. Chromium showed live one-minute candles, volume and depth on BTC and after switching to ETH.
+- BLOCKED — Upstox live verification needs an authorized access token. Public MCX master download succeeded. No external trading operations or customer data involved.
+- PASS — Chromium hid the quote on service stop, recovered live data on restart with Cloud networking inherited, and showed OFFLINE for the unconfigured commodity feed.
+- PASS — Next.js optimized Trading Web build with the local market socket enabled.
+
+## Phase 3 MCX calendar and contract checks
+
+- PASS — Upstox public timings, including 2026-12-25 closure, 2026-12-27 Sunday, 2026-03-03 morning closure and evening session, and 2026-12-31 regular opening.
+- PASS — Replayed the expiry timestamp of each standard GOLD, SILVER, CRUDEOIL and NATURALGAS future against the downloaded MCX catalog. Using underlying_symbol fixed the missing crude oil match and excluded smaller contract variants.
+- PASS — Go race tests with disposable Redis, vet, build and secret scan.
+- BLOCKED — UPSTOX_ACCESS_TOKEN absent. Authenticated V3 candle receipt and rollover on a running live feed are unverified. The explicit private smoke check is documented in services/market-data/README.md.

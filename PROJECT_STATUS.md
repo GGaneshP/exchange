@@ -1,8 +1,18 @@
+# Phase 3 · private market data preview
+
+[Setup and limitations](services/market-data/README.md). Binance spot WebSocket candles, REST history and depth reached Redis and the private Trading Web chart. Upstox instrument discovery and offline V3 decoding are implemented. Authenticated Upstox streaming and live MCX rollover remain unverified. The Upstox timings calendar gates MCX subscriptions in Indian time, including partial holidays. Segment events can suppress updates during scheduled windows. Public redistribution remains disabled. Other screens retain synthetic prices. Phase 4 has not started.
+
+## Phase 2 follow-up
+
+All nine Flutter tests passed, including SDK restoration with valid, expired and revoked fixtures. The latest Phase 2 [CI run](https://github.com/GGaneshP/exchange/actions/runs/52721611271) passed all five jobs. Physical signed-device app association and Google return remain unconfirmed. SMTP and hosted mail delivery were deferred by request. Security Advisor reported one leaked-password protection warning and an informational group for 17 RLS tables without policies. Keep deny-by-default access.
+
+The temporary local PostgreSQL test environment file was removed. Neither hosted verification variable was present in the running shell. GitHub denied listing and deleting the two temporary Actions secrets (403). Personal vault removal could not be verified. Keep hosted verification cleanup open.
+
 # Phase 2 development checkpoint
 
 Draft [PR #2](https://github.com/GGaneshP/exchange/pull/2) stacks on the verified Phase 1 branch at 2364dcb. PR #1 was open at branch creation. Development only. The sections below headed Phase 1 are historical.
 
-The hosted migration and Auth discovery were verified. Local provider tests exercise branded email links, recovery and MFA. The isolated event consumer checks five notification types and duplicate suppression. External delivery is disabled. Hosted Google sign-in produced matching active Supabase and Qbit sessions, a profile and a demo wallet. Hosted Google session refresh, token rotation and targeted application revocation passed. SMTP is deferred. Hosted staff MFA and admin.login were verified. The operator confirmed Customer Management now renders the customer list. The shared preview reported Auth configured and all six financial and options switches disabled. Mobile registration and mocked SDK recovery passed. Signed-device checks and verification of temporary secret removal remain open. See [tests](TEST_REPORT.md) and [setup](docs/SUPABASE_AUTH_SETUP.md). Phase 3 is blocked. No live trading, options, external routing or payments.
+The hosted migration and Auth discovery were verified. Local provider tests exercise branded email links, recovery and MFA. The isolated event consumer checks five notification types and duplicate suppression. External delivery is disabled. Hosted Google sign-in produced matching active Supabase and Qbit sessions, a profile and a demo wallet. Hosted Google session refresh, token rotation and targeted application revocation passed. SMTP is deferred. Hosted staff MFA and admin.login were verified. The operator confirmed Customer Management now renders the customer list. The shared preview reported Auth configured and all six financial and options switches disabled. Mobile registration and mocked SDK recovery passed. Signed-device checks and verification of temporary secret removal remain open. See [tests](TEST_REPORT.md) and [setup](docs/SUPABASE_AUTH_SETUP.md). Phase 3 subsequently authorized above. No live trading, options, external routing or payments.
 
 # Qbit Exchange — Phase 1 checkpoint
 

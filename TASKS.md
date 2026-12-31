@@ -16,7 +16,7 @@
 - [x] Verify hosted staff MFA, admin audit entry and customer list. Exercise all seven roles on isolated PostgreSQL.
 - [x] Run the Phase 2 engineering review, native registration checks and mocked SDK recovery tests.
 - [ ] Complete security and legal review before general customer onboarding.
-- [ ] Confirm removal of temporary verification secrets. Obtain explicit approval before Phase 3.
+- [ ] Confirm removal of temporary verification secrets.
 
 # Phase 1 tasks
 
@@ -48,3 +48,11 @@
 Historical checkpoint. Direct TCP from Codex Cloud remains
 restricted. Use the approved GitHub runner for hosted checks. Remove temporary
 verification secrets when no longer needed. No live provider or money operations.
+
+## Phase 3 · authorized
+- [x] Decode and validate fixture Binance trades and single-contract Upstox full quotes.
+- [x] Select nearest unexpired MCX futures from the provider master and test rollover logic.
+- [x] Add Binance streaming, intraday chart, depth, cache, freshness and internal WebSocket distribution.
+- [x] Implement Upstox V3 full feed decoding, subscription and segment status handling.
+- [ ] Verify authenticated Upstox data and live expiry transitions. Validate redistribution rights before any public rollout.
+- [x] Gate private subscriptions with the public market timings calendar and reject mini contracts through exact underlying-symbol selection.
